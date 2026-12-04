@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>도깨비 방망이 — 문장별 핵심 덩어리 뜻 표시 시범 (보통 단계)</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; background:#f6ead0; color:#241708; margin:0; padding:20px 14px 40px; line-height:1.7; }
+  main { max-width:640px; margin:0 auto; }
+  .pilot-tag { display:inline-block; background:#0f766e; color:#fff; font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 12px; margin-bottom:10px; }
+  h1 { font-size:21px; margin:0 0 2px; }
+  .sub { color:#6b543a; font-size:14px; margin:0 0 14px; }
+  .card { position:relative; background:#fffdf6; border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(36,23,8,.10); }
+  .card img.art { width:100%; border-radius:12px; display:block; margin-bottom:14px; }
+  .scene-name { font-size:16px; font-weight:800; margin:0 0 8px; }
+  .scene-name .en { color:#6b543a; font-weight:400; font-size:14px; }
+  .book-text { font-size:17.5px; line-height:1.9; }
+  .book-text .sent { border-radius:8px; padding:1px 2px; transition:background-color .3s ease, opacity .3s ease; cursor:pointer; }
+  .book-text .sent.now { background:rgba(255,205,64,.6); box-shadow:0 0 0 2px rgba(255,176,0,.65); }
+  .book-text .sent.past { opacity:.38; }
+  .book-text .w.has-def { cursor:pointer; border-bottom:1px dotted rgba(107,84,58,.45); }
+  .book-text .w.core { font-weight:700; color:#0f766e; border-bottom:2.5px solid #0f766e; }
+  .book-text .w.core.verb { font-weight:800; background:rgba(15,118,110,.14); border-radius:4px; }
+  .scene-ko { color:#6b543a; font-size:15px; margin-top:12px; }
+  .controls { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .controls button { flex:1 1 auto; min-height:46px; border-radius:999px; border:2px solid #0f766e; background:#fffdf6; color:#0f766e; font-size:15px; font-weight:700; cursor:pointer; padding:8px 10px; }
+  .controls button.primary { background:#0f766e; color:#fffdf6; }
+  .controls button.playing { background:#b45309; border-color:#b45309; color:#fff; }
+  .controls button:disabled { opacity:.35; cursor:default; }
+  #gloss-bar { position:sticky; bottom:10px; margin-top:16px; background:#241708; color:#fff8ea; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 4px 14px rgba(36,23,8,.35); min-height:30px; }
+  #gloss-bar .g-label { font-size:12px; font-weight:700; letter-spacing:.04em; background:#0f766e; color:#fff; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+  #gloss-bar .g-main { font-size:18.5px; font-weight:800; }
+  #gloss-bar .g-main .g-base { color:#ffd166; }
+  #gloss-bar .g-main .g-eq { opacity:.65; font-weight:400; margin:0 6px; }
+  #gloss-bar .g-main .g-chunkko { color:#ffd166; }
+  #gloss-bar .g-sub { font-size:13px; font-weight:400; opacity:.85; margin-top:2px; }
+  #word-pop { position:absolute; z-index:30; max-width:80%; background:rgba(36,23,8,.88); color:#fff8ea; border-radius:10px; padding:7px 13px; font-size:15.5px; line-height:1.45; box-shadow:0 4px 14px rgba(36,23,8,.35); opacity:0; pointer-events:none; transition:opacity .18s ease; }
+  #word-pop.show { opacity:1; }
+  #word-pop .wp-word { font-weight:800; color:#ffd166; margin-right:7px; }
+  .tts-note { color:#b3261e; font-size:13.5px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="pilot-tag">시범 · 보통 단계만 적용</span>
+  <h1>도깨비 방망이 <span style="color:#6b543a;font-size:15px;font-weight:400;">The Goblin's Magic Club</span></h1>
+  <p class="sub">문장이 읽히는 동안 핵심 덩어리(주어+동사+결과)가 순서대로 바뀌며 뜻이 아래 바에 뜹니다. 문장을 눌러도 볼 수 있어요. 단어를 누르면 그 단어의 뜻이 살짝 떠올라요.</p>
+  <div class="card">
+    <img class="art" id="art" alt="장면 그림">
+    <p class="scene-name"><span id="scene-name"></span> <span class="en" id="scene-en"></span></p>
+    <div class="book-text" id="book-text"></div>
+    <p class="scene-ko" id="scene-ko"></p>
+    <div class="controls">
+      <button id="prev-btn" type="button">← 이전</button>
+      <button id="listen-btn" type="button" class="primary">▶ 듣기</button>
+      <button id="playall-btn" type="button">⏩ 전체 듣기</button>
+      <button id="next-btn" type="button">다음 →</button>
+    </div>
+    <p class="tts-note" id="tts-note"></p>
+    <div id="gloss-bar"><span class="g-label">핵심 덩어리</span><span class="g-main" id="gloss-main"></span></div>
+    <div id="word-pop"></div>
+  </div>
+</main>
+<script>
+var SCENES = [{"name": "착한 나무꾼", "enTitle": "The Kind Woodcutter", "ko": "산 아래 마을에 착한 나무꾼이 살았어요. 그는 몹시 가난했지만 마음이 따뜻해 배고픈 나그네와 늘 점심을 나눴어요. 어느 저녁 먹구름이 하늘을 덮고 굵은 비가 내리기 시작했어요.", "img": "goblin-scene1.webp", "sentences": [["In", "a", "village", "under", "the", "mountains,", "there", "lived", "a", "kind", "woodcutter."], ["He", "was", "very", "poor,", "but", "his", "heart", "was", "warm,", "and", "he", "always", "shared", "his", "lunch", "with", "hungry", "travelers."], ["One", "evening,", "dark", "clouds", "covered", "the", "sky,", "and", "heavy", "rain", "began", "to", "fall."]], "gloss": [[{"chunk": "there lived a kind woodcutter", "chunkKo": "산 아래 마을에 착한 나무꾼이 살았다", "from": 6, "to": 10, "surface": "lived", "base": "live", "ko": "살다"}], [{"chunk": "He was very poor", "chunkKo": "그는 몹시 가난했다", "from": 0, "to": 3, "surface": "was", "base": "be", "ko": "이다 (였다)"}, {"chunk": "but his heart was warm", "chunkKo": "그러나 그의 마음은 따뜻했다", "from": 4, "to": 8, "surface": "was", "base": "be", "ko": "이다 (였다)"}, {"chunk": "and he always shared his lunch", "chunkKo": "그리고 그는 늘 점심을 나눴다", "from": 9, "to": 14, "surface": "shared", "base": "share", "ko": "나누다"}], [{"chunk": "dark clouds covered the sky", "chunkKo": "먹구름이 하늘을 덮었다", "from": 2, "to": 6, "surface": "covered", "base": "cover", "ko": "덮다"}, {"chunk": "and heavy rain began to fall", "chunkKo": "그리고 굵은 비가 내리기 시작했다", "from": 7, "to": 12, "surface": "began", "base": "begin", "ko": "시작하다"}]]}, {"name": "빈집과 도깨비들", "enTitle": "The Empty House and the Goblins", "ko": "나무꾼은 오래된 빈집을 찾아 어두운 구석에 앉아 주머니의 밤을 먹었어요. 갑자기 문이 쾅 열리더니, 도깨비 무리가 웃고 노래하며 들어왔어요. 저마다 어깨에 이상한 방망이를 메고요.", "img": "goblin-scene2.webp", "sentences": [["The", "woodcutter", "found", "an", "old,", "empty", "house", "and", "sat", "in", "a", "dark", "corner,", "eating", "chestnuts", "from", "his", "pocket."], ["Suddenly,", "the", "door", "flew", "open", "with", "a", "bang."], ["In", "came", "a", "crowd", "of", "goblins,", "laughing", "and", "singing,", "each", "with", "a", "strange", "club", "on", "his", "shoulder."]], "gloss": [[{"chunk": "The woodcutter found an old, empty house", "chunkKo": "나무꾼은 오래된 빈집을 찾았다", "from": 0, "to": 6, "surface": "found", "base": "find", "ko": "찾다"}, {"chunk": "and sat", "chunkKo": "그리고 나무꾼이 앉았다", "from": 7, "to": 8, "surface": "sat", "base": "sit", "ko": "앉다"}], [{"chunk": "the door flew open", "chunkKo": "문이 확 열렸다", "from": 1, "to": 4, "surface": "flew", "base": "fly", "ko": "확 열리다"}], [{"chunk": "In came a crowd of goblins", "chunkKo": "도깨비 무리가 들어왔다", "from": 0, "to": 5, "surface": "came", "base": "come", "ko": "들어오다"}]]}, {"name": "방망이의 비밀", "enTitle": "The Club's Secret", "ko": "도깨비 하나가 방망이를 들어 바닥을 두드리며 \"금 나와라!\" 노래하자 금화가 물처럼 쏟아졌어요. \"쌀 나와라!\" 다른 도깨비가 노래하자 하얀 쌀이 방을 채웠어요. 바로 그때 나무꾼이 단단한 밤을 깨물었어요. 딱! \"집이 무너진다! 천장이 내려온다!\" 도깨비들은 비명을 지르며 서로를 밀치고 문으로 달렸어요. 한순간에 모두 사라졌어요. 하지만 바닥에는 잊힌 방망이 하나가 놓여 있었어요.", "img": "goblin-scene3.webp", "sentences": [["One", "goblin", "raised", "his", "club", "and", "tapped", "the", "floor."], ["\"Gold,", "come", "out!\""], ["he", "sang,", "and", "gold", "coins", "poured", "out", "like", "water."], ["\"Rice,", "come", "out!\""], ["sang", "another,", "and", "white", "rice", "filled", "the", "room."], ["Just", "then,", "the", "woodcutter", "bit", "a", "hard", "chestnut", "—", "crack!"], ["\"The", "house", "is", "falling!"], ["The", "ceiling", "is", "coming", "down!\""], ["The", "goblins", "screamed", "and", "pushed", "each", "other", "to", "the", "door."], ["In", "one", "moment,", "they", "were", "all", "gone."], ["But", "on", "the", "floor", "lay", "one", "forgotten", "club."]], "gloss": [[{"chunk": "One goblin raised his club", "chunkKo": "도깨비 하나가 방망이를 들어 올렸다", "from": 0, "to": 4, "surface": "raised", "base": "raise", "ko": "들어 올리다"}, {"chunk": "and tapped the floor", "chunkKo": "그리고 바닥을 두드렸다", "from": 5, "to": 8, "surface": "tapped", "base": "tap", "ko": "가볍게 두드리다"}], [{"chunk": "\"Gold, come out", "chunkKo": "금아, 나와라!", "from": 0, "to": 2, "surface": "come", "base": "come out", "ko": "나오다"}], [{"chunk": "he sang", "chunkKo": "도깨비가 노래했다", "from": 0, "to": 1, "surface": "sang", "base": "sing", "ko": "노래하다"}, {"chunk": "and gold coins poured out", "chunkKo": "그리고 금화가 쏟아져 나왔다", "from": 2, "to": 6, "surface": "poured", "base": "pour out", "ko": "쏟아져 나오다"}], [{"chunk": "\"Rice, come out", "chunkKo": "쌀아, 나와라!", "from": 0, "to": 2, "surface": "come", "base": "come out", "ko": "나오다"}], [{"chunk": "sang another", "chunkKo": "다른 도깨비가 노래했다", "from": 0, "to": 1, "surface": "sang", "base": "sing", "ko": "노래하다"}, {"chunk": "and white rice filled the room", "chunkKo": "그리고 하얀 쌀이 방을 채웠다", "from": 2, "to": 7, "surface": "filled", "base": "fill", "ko": "채우다"}], [{"chunk": "the woodcutter bit a hard chestnut", "chunkKo": "나무꾼이 단단한 밤을 깨물었다", "from": 2, "to": 7, "surface": "bit", "base": "bite", "ko": "깨물다"}], [{"chunk": "\"The house is falling", "chunkKo": "집이 무너지고 있다!", "from": 0, "to": 3, "surface": "falling", "base": "fall", "ko": "무너지다"}], [{"chunk": "The ceiling is coming down", "chunkKo": "천장이 내려오고 있다!", "from": 0, "to": 4, "surface": "coming", "base": "come down", "ko": "내려오다"}], [{"chunk": "The goblins screamed", "chunkKo": "도깨비들이 비명을 질렀다", "from": 0, "to": 2, "surface": "screamed", "base": "scream", "ko": "비명을 지르다"}, {"chunk": "and pushed each other to the door", "chunkKo": "그리고 서로를 밀치며 문으로 갔다", "from": 3, "to": 9, "surface": "pushed", "base": "push", "ko": "밀치다"}], [{"chunk": "they were all gone", "chunkKo": "그들은 모두 사라졌다", "from": 3, "to": 6, "surface": "were", "base": "be", "ko": "사라지다 (없어지다)"}], [{"chunk": "But on the floor lay one forgotten club", "chunkKo": "그러나 바닥에는 잊힌 방망이 하나가 놓여 있었다", "from": 0, "to": 7, "surface": "lay", "base": "lie", "ko": "놓여 있다"}]]}, {"name": "욕심 많은 형", "enTitle": "The Greedy Brother", "ko": "방망이 덕분에 나무꾼의 집은 쌀과 금으로 가득 찼지만, 그는 늘 그랬듯 이웃과 모든 것을 나눴어요. 이미 부자이고 욕심 많은 형은 이야기를 듣고 눈이 반짝였어요. \"오늘 밤, 그 집은 내 거야!\"", "img": "goblin-scene4.webp", "sentences": [["With", "the", "club,", "the", "woodcutter's", "house", "filled", "with", "rice", "and", "gold."], ["But", "he", "shared", "everything", "with", "his", "neighbors,", "as", "always."], ["His", "older", "brother", "was", "rich", "already,", "and", "greedy."], ["When", "he", "heard", "the", "story,", "his", "eyes", "shone."], ["\"Tonight,", "that", "house", "is", "mine!\""], ["he", "said."]], "gloss": [[{"chunk": "the woodcutter's house filled with rice and gold", "chunkKo": "나무꾼의 집이 쌀과 금으로 가득 찼다", "from": 3, "to": 10, "surface": "filled", "base": "fill", "ko": "가득 차다"}], [{"chunk": "But he shared everything", "chunkKo": "그러나 그는 모든 것을 나눴다", "from": 0, "to": 3, "surface": "shared", "base": "share", "ko": "나누다"}], [{"chunk": "His older brother was rich already, and greedy", "chunkKo": "그의 형은 이미 부자였고 욕심이 많았다", "from": 0, "to": 7, "surface": "was", "base": "be", "ko": "이다 (였다)"}], [{"chunk": "When he heard the story", "chunkKo": "형이 이야기를 들었을 때", "from": 0, "to": 4, "surface": "heard", "base": "hear", "ko": "듣다"}, {"chunk": "his eyes shone", "chunkKo": "형의 눈이 반짝였다", "from": 5, "to": 7, "surface": "shone", "base": "shine", "ko": "반짝이다"}], [{"chunk": "that house is mine", "chunkKo": "그 집은 내 것이다!", "from": 1, "to": 4, "surface": "is", "base": "be", "ko": "이다"}], [{"chunk": "he said", "chunkKo": "형이 말했다", "from": 0, "to": 1, "surface": "said", "base": "say", "ko": "말하다"}]]}, {"name": "혼쭐난 형", "enTitle": "A Lesson for the Greedy", "ko": "빈집에서 욕심 많은 형은 밤을 계속 먹으며 딱딱 소리를 거듭 냈어요. 이번에는 도깨비들이 웃기만 했어요. \"천장이 오 분마다 무너진다고?\" 그들은 형을 붙잡아 방망이로 엉덩이를 때렸고, 형은 빌며 착해지겠다고 약속했어요.", "img": "goblin-scene5.webp", "sentences": [["In", "the", "empty", "house,", "the", "greedy", "brother", "ate", "chestnut", "after", "chestnut,", "making", "loud", "cracks", "again", "and", "again."], ["This", "time,", "the", "goblins", "only", "laughed."], ["\"So", "the", "ceiling", "falls", "every", "five", "minutes?\""], ["they", "roared."], ["They", "caught", "the", "brother", "and", "beat", "his", "backside", "with", "their", "clubs", "until", "he", "begged", "and", "promised", "to", "be", "kind."]], "gloss": [[{"chunk": "the greedy brother ate chestnut after chestnut", "chunkKo": "욕심 많은 형은 밤을 계속 먹었다", "from": 4, "to": 10, "surface": "ate", "base": "eat", "ko": "먹다"}], [{"chunk": "the goblins only laughed", "chunkKo": "도깨비들은 웃기만 했다", "from": 2, "to": 5, "surface": "laughed", "base": "laugh", "ko": "웃다"}], [{"chunk": "the ceiling falls", "chunkKo": "천장이 무너진다고?", "from": 1, "to": 3, "surface": "falls", "base": "fall", "ko": "무너지다"}], [{"chunk": "they roared", "chunkKo": "도깨비들이 큰 소리로 말했다", "from": 0, "to": 1, "surface": "roared", "base": "roar", "ko": "큰 소리로 말하다"}], [{"chunk": "They caught the brother", "chunkKo": "도깨비들이 형을 붙잡았다", "from": 0, "to": 3, "surface": "caught", "base": "catch", "ko": "붙잡다"}, {"chunk": "and beat his backside", "chunkKo": "그리고 형의 엉덩이를 때렸다", "from": 4, "to": 7, "surface": "beat", "base": "beat", "ko": "때리다"}, {"chunk": "until he begged", "chunkKo": "형이 빌 때까지", "from": 11, "to": 13, "surface": "begged", "base": "beg", "ko": "빌다"}, {"chunk": "and promised to be kind", "chunkKo": "그리고 착해지겠다고 약속했다", "from": 14, "to": 18, "surface": "promised", "base": "promise", "ko": "약속하다"}]]}];
+var AUDIO_DATA = {};
+var AUDIO_PREFIX = '../krashen-v18/assets/audio/';
+var IMG_PREFIX = '../krashen-v18/assets/img/';
+
+var state = { scene: 0, playing: false };
+var narrator = null, narratorTimer = null, readingTimer = null;
+var kxSentEls = [], kxSentData = [], kxSchedule = null, kxCurSent = -1;
+var kxWordEls = [], kxChunkOffsets = null, kxCurChunk = -1;
+var playAll = false, playAllTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function cleanWord(tok) { return tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ''); }
+
+/* ===== 단어 터치 팝업 (신규 기능) ===== */
+var WORDS = {"a": ["a", "하나의, 어떤 (부정관사)"], "after": ["after", "~ 뒤에, ~한 뒤"], "again": ["again", "다시, 또"], "all": ["all", "모두, 전부"], "already": ["already", "이미, 벌써"], "always": ["always", "늘, 항상"], "an": ["an", "하나의, 어떤 (부정관사)"], "and": ["and", "그리고"], "another": ["another", "또 다른 (하나)"], "as": ["as", "~처럼, ~하듯"], "ate": ["ate · eat", "먹었다"], "backside": ["backside", "엉덩이"], "bang": ["bang", "쾅 (소리)"], "be": ["be", "이다, 되다"], "beat": ["beat", "때리다"], "began": ["began · begin", "시작했다"], "begged": ["begged · beg", "빌었다, 애원했다"], "bit": ["bit · bite", "깨물었다"], "brother": ["brother", "형 (남자 형제)"], "but": ["but", "그러나, 하지만"], "came": ["came · come", "왔다"], "caught": ["caught · catch", "붙잡았다"], "ceiling": ["ceiling", "천장"], "chestnut": ["chestnut", "밤 (열매)"], "chestnuts": ["chestnuts · chestnut", "밤 (열매, 복수)"], "clouds": ["clouds · cloud", "구름 (복수)"], "club": ["club", "방망이"], "clubs": ["clubs · club", "방망이 (복수)"], "coins": ["coins · coin", "동전 (복수)"], "come": ["come", "오다, 나오다"], "coming": ["coming · come", "오고 있는"], "corner": ["corner", "구석, 모퉁이"], "covered": ["covered · cover", "덮었다"], "crack": ["crack", "딱 (깨지는 소리)"], "cracks": ["cracks · crack", "딱딱 소리 (복수)"], "crowd": ["crowd", "무리, 군중"], "dark": ["dark", "어두운"], "door": ["door", "문"], "down": ["down", "아래로"], "each": ["each", "각각, 저마다"], "eating": ["eating · eat", "먹고 있는"], "empty": ["empty", "빈, 비어 있는"], "evening": ["evening", "저녁"], "every": ["every", "모든, ~마다"], "everything": ["everything", "모든 것"], "eyes": ["eyes · eye", "눈 (복수)"], "fall": ["fall", "떨어지다, 무너지다"], "falling": ["falling · fall", "무너지고 있는"], "falls": ["falls · fall", "무너진다, 떨어진다"], "filled": ["filled · fill", "채웠다, 가득 찼다"], "five": ["five", "다섯, 5"], "flew": ["flew · fly", "확 열렸다 (날다의 과거)"], "floor": ["floor", "바닥"], "forgotten": ["forgotten · forget", "잊힌, 잊혀진"], "found": ["found · find", "찾았다"], "from": ["from", "~에서, ~으로부터"], "goblin": ["goblin", "도깨비"], "goblins": ["goblins · goblin", "도깨비 (복수)"], "gold": ["gold", "금, 금화"], "gone": ["gone · go", "사라진, 가 버린"], "greedy": ["greedy", "욕심 많은"], "hard": ["hard", "단단한"], "he": ["he", "그 (남자)"], "heard": ["heard · hear", "들었다"], "heart": ["heart", "마음, 심장"], "heavy": ["heavy", "굵은, 무거운"], "his": ["his", "그의"], "house": ["house", "집"], "hungry": ["hungry", "배고픈"], "in": ["in", "~ 안에, ~에서"], "is": ["is · be", "이다, 있다"], "just": ["just", "바로, 막"], "kind": ["kind", "착한, 친절한"], "laughed": ["laughed · laugh", "웃었다"], "laughing": ["laughing · laugh", "웃고 있는"], "lay": ["lay · lie", "놓여 있었다"], "like": ["like", "~처럼"], "lived": ["lived · live", "살았다"], "loud": ["loud", "큰 (소리가), 요란한"], "lunch": ["lunch", "점심"], "making": ["making · make", "(소리를) 내고 있는"], "mine": ["mine", "내 것"], "minutes": ["minutes · minute", "분 (시간, 복수)"], "moment": ["moment", "순간"], "mountains": ["mountains · mountain", "산 (복수)"], "neighbors": ["neighbors · neighbor", "이웃 (복수)"], "of": ["of", "~의"], "old": ["old", "오래된, 늙은"], "older": ["older · old", "나이가 더 많은"], "on": ["on", "~ 위에"], "one": ["one", "하나, 한"], "only": ["only", "~만, 그저"], "open": ["open", "열린"], "other": ["other", "다른"], "out": ["out", "밖으로, 나와"], "pocket": ["pocket", "주머니"], "poor": ["poor", "가난한"], "poured": ["poured · pour", "쏟아졌다"], "promised": ["promised · promise", "약속했다"], "pushed": ["pushed · push", "밀쳤다"], "rain": ["rain", "비"], "raised": ["raised · raise", "들어 올렸다"], "rice": ["rice", "쌀"], "rich": ["rich", "부자인, 부유한"], "roared": ["roared · roar", "큰 소리로 말했다"], "room": ["room", "방"], "said": ["said · say", "말했다"], "sang": ["sang · sing", "노래했다"], "sat": ["sat · sit", "앉았다"], "screamed": ["screamed · scream", "비명을 질렀다"], "shared": ["shared · share", "나눴다"], "shone": ["shone · shine", "반짝였다"], "shoulder": ["shoulder", "어깨"], "singing": ["singing · sing", "노래하고 있는"], "sky": ["sky", "하늘"], "so": ["so", "그러니까, 그래서"], "story": ["story", "이야기"], "strange": ["strange", "이상한"], "suddenly": ["suddenly", "갑자기"], "tapped": ["tapped · tap", "가볍게 두드렸다"], "that": ["that", "그, 저"], "the": ["the", "그 (정관사)"], "their": ["their", "그들의"], "then": ["then", "그때, 그다음"], "there": ["there", "거기에 (존재를 나타냄)"], "they": ["they", "그들"], "this": ["this", "이번, 이"], "time": ["time", "때, 번"], "to": ["to", "~로, ~에게, ~하기 위해"], "tonight": ["tonight", "오늘 밤"], "travelers": ["travelers · traveler", "나그네 (복수)"], "under": ["under", "~ 아래"], "until": ["until", "~할 때까지"], "very": ["very", "몹시, 매우"], "village": ["village", "마을"], "warm": ["warm", "따뜻한"], "was": ["was · be", "이었다, 있었다"], "water": ["water", "물"], "were": ["were · be", "이었다 (복수·과거)"], "when": ["when", "~했을 때"], "white": ["white", "하얀, 흰"], "with": ["with", "~와 함께, ~로"], "woodcutter": ["woodcutter", "나무꾼"], "woodcutter's": ["woodcutter's · woodcutter", "나무꾼의"]};
+var wordPopTimer = null;
+function wordKey(tok) { return cleanWord(tok).toLowerCase(); }
+function hideWordPop() {
+  var pop = $('word-pop');
+  if (pop) pop.classList.remove('show');
+  if (wordPopTimer) { clearTimeout(wordPopTimer); wordPopTimer = null; }
+}
+function showWordPop(span, tok) {
+  var def = WORDS[wordKey(tok)];
+  if (!def) return;
+  var pop = $('word-pop');
+  var card = span.closest ? span.closest('.card') : null;
+  if (!pop || !card) return;
+  pop.innerHTML = '';
+  var wEl = document.createElement('span');
+  wEl.className = 'wp-word';
+  wEl.textContent = def[0];
+  var kEl = document.createElement('span');
+  kEl.textContent = def[1];
+  pop.appendChild(wEl);
+  pop.appendChild(kEl);
+  pop.classList.add('show');
+  var cardW = card.clientWidth;
+  var popW = pop.offsetWidth;
+  var left = span.offsetLeft + span.offsetWidth / 2 - popW / 2;
+  if (left < 4) left = 4;
+  if (left + popW > cardW - 4) left = Math.max(4, cardW - popW - 4);
+  pop.style.left = left + 'px';
+  var top = span.offsetTop - pop.offsetHeight - 8;
+  var art = $('art');
+  var artBottom = art ? art.offsetTop + art.offsetHeight : 0;
+  if (top < artBottom + 4) top = span.offsetTop + span.offsetHeight + 6;
+  pop.style.top = top + 'px';
+  if (wordPopTimer) clearTimeout(wordPopTimer);
+  wordPopTimer = setTimeout(hideWordPop, 3000);
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!(t && t.classList && t.classList.contains('has-def'))) hideWordPop();
+});
+
+function audioUrl(id) {
+  if (AUDIO_DATA[id]) return AUDIO_DATA[id];
+  return AUDIO_PREFIX + id + '.mp3';
+}
+function sentenceId() { return 'goblin-' + (state.scene + 1) + '-1'; }
+
+/* ===== 앱과 같은 추정 스케줄 (kxBuildSchedule) ===== */
+function kxBuildSchedule(sentences, duration) {
+  var dur = (isFinite(duration) && duration > 0) ? duration : 0;
+  var sentWeights = sentences.map(function (words) {
+    var s = 0; words.forEach(function (w) { s += Math.max(1, String(w).length); });
+    return Math.max(1, s);
+  });
+  var total = 0; sentWeights.forEach(function (w) { total += w; });
+  if (!total) total = 1;
+  var out = [], acc = 0;
+  sentences.forEach(function (words, si) {
+    var sStart = dur * acc / total;
+    acc += sentWeights[si];
+    var sEnd = (si === sentences.length - 1) ? dur : dur * acc / total;
+    out.push({ start: sStart, end: sEnd });
+  });
+  return out;
+}
+
+/* ===== 핵심 덩어리 뜻 표시 (신규 기능) ===== */
+function showGloss(sentIdx, chunkIdx) {
+  var chunks = (SCENES[state.scene].gloss || [])[sentIdx] || [];
+  var g = chunks[chunkIdx || 0];
+  var el = $('gloss-main');
+  if (!g) { el.textContent = '—'; return; }
+  el.innerHTML = '';
+  var line = document.createElement('div');
+  var chunk = document.createElement('span'); chunk.textContent = g.chunk;
+  var eq = document.createElement('span'); eq.className = 'g-eq'; eq.textContent = '=';
+  var ko = document.createElement('span'); ko.className = 'g-chunkko'; ko.textContent = g.chunkKo;
+  line.appendChild(chunk); line.appendChild(eq); line.appendChild(ko);
+  el.appendChild(line);
+  var sub = document.createElement('div');
+  sub.className = 'g-sub';
+  sub.textContent = '동사 ' + g.surface + ' → ' + g.base + ' = ' + g.ko;
+  el.appendChild(sub);
+}
+
+/* ===== 문장 하이라이트 (앱의 kxSetSync와 같은 동작 + 뜻 바 연동) ===== */
+/* ===== 문장 안 덩어리 시작 지점 (글자 수 비례 오프셋) ===== */
+function kxBuildChunkOffsets(sentences) {
+  var glosses = SCENES[state.scene].gloss || [];
+  return sentences.map(function (words, si) {
+    var weights = words.map(function (w) { return Math.max(1, String(w).length); });
+    var total = 0; weights.forEach(function (w) { total += w; });
+    if (!total) total = 1;
+    var chunks = glosses[si] || [];
+    if (!chunks.length) return [0];
+    return chunks.map(function (c) {
+      var acc = 0, i;
+      for (i = 0; i < c.from && i < weights.length; i++) acc += weights[i];
+      return acc / total;
+    });
+  });
+}
+
+/* ===== 본문 강조: 지금 활성 덩어리만 밑줄+강조 ===== */
+function applyChunkHighlight(sentIdx, chunkIdx) {
+  kxWordEls.forEach(function (spans) {
+    spans.forEach(function (w) { w.classList.remove('core'); w.classList.remove('verb'); });
+  });
+  var chunks = (SCENES[state.scene].gloss || [])[sentIdx] || [];
+  var c = chunks[chunkIdx];
+  var spans = kxWordEls[sentIdx];
+  if (!c || !spans) return;
+  for (var i = c.from; i <= c.to && i < spans.length; i++) {
+    spans[i].classList.add('core');
+    if (cleanWord(spans[i].textContent).toLowerCase() === c.surface) spans[i].classList.add('verb');
+  }
+}
+
+function kxSetSync(sentIdx, chunkIdx) {
+  var box = $('book-text');
+  if (!box || sentIdx < 0 || !kxSentEls[sentIdx]) { if (sentIdx < 0) clearReadingHighlight(); return; }
+  box.classList.add('reading-on');
+  if (chunkIdx == null) chunkIdx = 0;
+  if (sentIdx !== kxCurSent) {
+    kxSentEls.forEach(function (el, i) {
+      el.classList.toggle('now', i === sentIdx);
+      el.classList.toggle('past', i < sentIdx);
+    });
+    kxCurSent = sentIdx;
+    kxCurChunk = -1;
+  }
+  if (chunkIdx !== kxCurChunk) {
+    kxCurChunk = chunkIdx;
+    hideWordPop();
+    applyChunkHighlight(sentIdx, chunkIdx);
+    showGloss(sentIdx, chunkIdx);
+  }
+}
+function kxSyncTick(player) {
+  var dur = player.duration;
+  if (!isFinite(dur) || dur <= 0) { if (kxCurSent < 0) kxSetSync(0, 0); return; }
+  if (!kxSchedule) { kxSchedule = kxBuildSchedule(kxSentData, dur); kxChunkOffsets = kxBuildChunkOffsets(kxSentData); }
+  if (!kxSchedule.length) return;
+  var t = player.currentTime, si = 0, i;
+  for (i = 0; i < kxSchedule.length; i++) { if (t >= kxSchedule[i].start) si = i; }
+  var seg = kxSchedule[si];
+  var frac = (t - seg.start) / Math.max(0.001, seg.end - seg.start);
+  var offs = (kxChunkOffsets && kxChunkOffsets[si]) || [0];
+  var ci = 0;
+  for (i = 0; i < offs.length; i++) { if (frac >= offs[i]) ci = i; }
+  kxSetSync(si, ci);
+}
+function clearReadingHighlight() {
+  hideWordPop();
+  kxSchedule = null; kxChunkOffsets = null; kxCurSent = -1; kxCurChunk = -1;
+  var box = $('book-text');
+  if (box) box.classList.remove('reading-on');
+  kxSentEls.forEach(function (el) { el.classList.remove('now'); el.classList.remove('past'); });
+  kxWordEls.forEach(function (spans) {
+    spans.forEach(function (w) { w.classList.remove('core'); w.classList.remove('verb'); });
+  });
+}
+
+/* ===== 렌더링 ===== */
+function renderBookText() {
+  var sc = SCENES[state.scene];
+  kxSentData = sc.sentences;
+  kxSentEls = []; kxWordEls = []; kxSchedule = null; kxChunkOffsets = null; kxCurSent = -1; kxCurChunk = -1;
+  hideWordPop();
+  var box = $('book-text');
+  box.innerHTML = '';
+  box.classList.remove('reading-on');
+  sc.sentences.forEach(function (words, si) {
+    if (si > 0) box.appendChild(document.createTextNode(' '));
+    var sent = document.createElement('span');
+    sent.className = 'sent';
+    var spans = [];
+    words.forEach(function (tok, wi) {
+      if (wi > 0) sent.appendChild(document.createTextNode(' '));
+      var w = document.createElement('span');
+      w.className = 'w';
+      w.textContent = tok;
+      if (WORDS[wordKey(tok)]) {
+        w.classList.add('has-def');
+        w.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          showWordPop(w, tok);
+        });
+      }
+      sent.appendChild(w);
+      spans.push(w);
+    });
+    kxWordEls.push(spans);
+    sent.addEventListener('click', function () {
+      kxSentEls.forEach(function (el, i) {
+        el.classList.toggle('now', i === si);
+        el.classList.toggle('past', i < si);
+      });
+      kxCurSent = si;
+      kxCurChunk = 0;
+      applyChunkHighlight(si, 0);
+      showGloss(si, 0);
+    });
+    box.appendChild(sent);
+    kxSentEls.push(sent);
+  });
+}
+function render() {
+  var sc = SCENES[state.scene];
+  $('art').src = IMG_PREFIX + sc.img;
+  $('scene-name').textContent = (state.scene + 1) + '장 · ' + sc.name;
+  $('scene-en').textContent = sc.enTitle;
+  $('scene-ko').textContent = sc.ko;
+  $('prev-btn').disabled = state.scene === 0;
+  $('next-btn').disabled = state.scene === SCENES.length - 1;
+  renderBookText();
+  kxCurChunk = 0;
+  applyChunkHighlight(0, 0);
+  showGloss(0, 0);
+}
+
+/* ===== 재생 (앱의 playSentence 구조와 동일) ===== */
+function teardownPlayer(player) {
+  if (!player) return;
+  try { player.pause(); } catch (e) {}
+  try { player.removeAttribute('src'); } catch (e) {}
+  try { player.load(); } catch (e) {}
+}
+function stopNarration() {
+  if (narratorTimer) { clearInterval(narratorTimer); narratorTimer = null; }
+  if (readingTimer) { clearInterval(readingTimer); readingTimer = null; }
+  clearReadingHighlight();
+  if (narrator) { var old = narrator; narrator = null; teardownPlayer(old); }
+  setPlaying(false);
+}
+function finishPlayback(player) {
+  if (player !== narrator) return;
+  var advance = playAll && state.scene < SCENES.length - 1;
+  stopNarration();
+  if (advance) {
+    state.scene++;
+    render();
+    playAllTimer = setTimeout(function () {
+      playAllTimer = null;
+      if (playAll) playSentence(audioUrl(sentenceId()), false);
+    }, 450);
+  } else if (playAll) { setPlayAll(false); }
+}
+function playSentence(url, isRetry) {
+  stopNarration();
+  var player = new Audio();
+  player.preload = 'auto';
+  player.addEventListener('playing', function () {
+    if (player !== narrator) return;
+    setPlaying(true);
+    kxSetSync(0);
+  });
+  player.addEventListener('ended', function () { finishPlayback(player); });
+  player.addEventListener('error', function () { finishPlayback(player); });
+  narrator = player;
+  player.src = url;
+  try { player.load(); } catch (e) {}
+  setPlaying(true);
+  var promise;
+  try { promise = player.play(); } catch (e) { promise = null; }
+  if (promise && promise.then) {
+    promise.catch(function () {
+      if (player !== narrator) return;
+      if (!isRetry) playSentence(url, true);
+      else { stopNarration(); $('tts-note').textContent = '소리가 나오지 않으면 한 번 더 눌러주세요.'; }
+    });
+  }
+  var lastTime = -1, stuckTicks = 0;
+  narratorTimer = setInterval(function () {
+    if (player !== narrator) { clearInterval(narratorTimer); narratorTimer = null; return; }
+    var dur = player.duration, now = player.currentTime;
+    if (player.ended) { finishPlayback(player); return; }
+    if (isFinite(dur) && dur > 0 && now > 0 && now >= dur - 0.05) { finishPlayback(player); return; }
+    if (!player.paused && player.readyState >= 3 && now > 0) {
+      if (now === lastTime) { stuckTicks++; if (stuckTicks >= 7) { finishPlayback(player); return; } }
+      else stuckTicks = 0;
+    } else stuckTicks = 0;
+    lastTime = now;
+  }, 300);
+  if (readingTimer) { clearInterval(readingTimer); readingTimer = null; }
+  kxSchedule = null;
+  readingTimer = setInterval(function () {
+    if (player !== narrator) { clearInterval(readingTimer); readingTimer = null; return; }
+    kxSyncTick(player);
+  }, 100);
+}
+function setPlaying(on) {
+  state.playing = on;
+  $('listen-btn').classList.toggle('playing', on);
+  $('listen-btn').textContent = on ? '⏹ 처음부터' : '▶ 듣기';
+}
+function setPlayAll(on) {
+  playAll = on;
+  $('playall-btn').classList.toggle('playing', on);
+  $('playall-btn').textContent = on ? '⏹ 멈추기' : '⏩ 전체 듣기';
+  if (!on && playAllTimer) { clearTimeout(playAllTimer); playAllTimer = null; }
+}
+function goTo(i) {
+  if (i < 0 || i >= SCENES.length) return;
+  setPlayAll(false);
+  stopNarration();
+  state.scene = i;
+  render();
+}
+
+$('listen-btn').addEventListener('click', function () { setPlayAll(false); playSentence(audioUrl(sentenceId()), false); });
+$('playall-btn').addEventListener('click', function () {
+  if (playAll) { setPlayAll(false); stopNarration(); }
+  else { setPlayAll(true); playSentence(audioUrl(sentenceId()), false); }
+});
+$('prev-btn').addEventListener('click', function () { goTo(state.scene - 1); });
+$('next-btn').addEventListener('click', function () { goTo(state.scene + 1); });
+render();
+</script>
+</body>
+</html>

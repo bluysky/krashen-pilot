@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>임금님 귀는 당나귀 귀 — 문장별 핵심 덩어리 뜻 표시 시범 (보통 단계)</title>
+<style>
+  body { font-family: -apple-system, "Malgun Gothic", sans-serif; background:#f6ead0; color:#241708; margin:0; padding:20px 14px 40px; line-height:1.7; }
+  main { max-width:640px; margin:0 auto; }
+  .pilot-tag { display:inline-block; background:#0f766e; color:#fff; font-size:12.5px; font-weight:700; border-radius:999px; padding:3px 12px; margin-bottom:10px; }
+  h1 { font-size:21px; margin:0 0 2px; }
+  .sub { color:#6b543a; font-size:14px; margin:0 0 14px; }
+  .card { position:relative; background:#fffdf6; border-radius:16px; padding:18px; box-shadow:0 2px 10px rgba(36,23,8,.10); }
+  .card img.art { width:100%; border-radius:12px; display:block; margin-bottom:14px; }
+  .scene-name { font-size:16px; font-weight:800; margin:0 0 8px; }
+  .scene-name .en { color:#6b543a; font-weight:400; font-size:14px; }
+  .book-text { font-size:17.5px; line-height:1.9; }
+  .book-text .sent { border-radius:8px; padding:1px 2px; transition:background-color .3s ease, opacity .3s ease; cursor:pointer; }
+  .book-text .sent.now { background:rgba(255,205,64,.6); box-shadow:0 0 0 2px rgba(255,176,0,.65); }
+  .book-text .sent.past { opacity:.38; }
+  .book-text .w.has-def { cursor:pointer; border-bottom:1px dotted rgba(107,84,58,.45); }
+  .book-text .w.core { font-weight:700; color:#0f766e; border-bottom:2.5px solid #0f766e; }
+  .book-text .w.core.verb { font-weight:800; background:rgba(15,118,110,.14); border-radius:4px; }
+  .scene-ko { color:#6b543a; font-size:15px; margin-top:12px; }
+  .controls { display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+  .controls button { flex:1 1 auto; min-height:46px; border-radius:999px; border:2px solid #0f766e; background:#fffdf6; color:#0f766e; font-size:15px; font-weight:700; cursor:pointer; padding:8px 10px; }
+  .controls button.primary { background:#0f766e; color:#fffdf6; }
+  .controls button.playing { background:#b45309; border-color:#b45309; color:#fff; }
+  .controls button:disabled { opacity:.35; cursor:default; }
+  #gloss-bar { position:sticky; bottom:10px; margin-top:16px; background:#241708; color:#fff8ea; border-radius:14px; padding:12px 16px; display:flex; align-items:center; gap:12px; box-shadow:0 4px 14px rgba(36,23,8,.35); min-height:30px; }
+  #gloss-bar .g-label { font-size:12px; font-weight:700; letter-spacing:.04em; background:#0f766e; color:#fff; border-radius:999px; padding:3px 10px; white-space:nowrap; }
+  #gloss-bar .g-main { font-size:18.5px; font-weight:800; }
+  #gloss-bar .g-main .g-base { color:#ffd166; }
+  #gloss-bar .g-main .g-eq { opacity:.65; font-weight:400; margin:0 6px; }
+  #gloss-bar .g-main .g-chunkko { color:#ffd166; }
+  #gloss-bar .g-sub { font-size:13px; font-weight:400; opacity:.85; margin-top:2px; }
+  #word-pop { position:absolute; z-index:30; max-width:80%; background:rgba(36,23,8,.88); color:#fff8ea; border-radius:10px; padding:7px 13px; font-size:15.5px; line-height:1.45; box-shadow:0 4px 14px rgba(36,23,8,.35); opacity:0; pointer-events:none; transition:opacity .18s ease; }
+  #word-pop.show { opacity:1; }
+  #word-pop .wp-word { font-weight:800; color:#ffd166; margin-right:7px; }
+  .tts-note { color:#b3261e; font-size:13.5px; min-height:18px; margin-top:8px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="pilot-tag">시범 · 보통 단계만 적용</span>
+  <h1>임금님 귀는 당나귀 귀 <span style="color:#6b543a;font-size:15px;font-weight:400;">The King's Donkey Ears</span></h1>
+  <p class="sub">문장이 읽히는 동안 핵심 덩어리(주어+동사+결과)가 순서대로 바뀌며 뜻이 아래 바에 뜹니다. 문장을 눌러도 볼 수 있어요. 단어를 누르면 그 단어의 뜻이 살짝 떠올라요.</p>
+  <div class="card">
+    <img class="art" id="art" alt="장면 그림">
+    <p class="scene-name"><span id="scene-name"></span> <span class="en" id="scene-en"></span></p>
+    <div class="book-text" id="book-text"></div>
+    <p class="scene-ko" id="scene-ko"></p>
+    <div class="controls">
+      <button id="prev-btn" type="button">← 이전</button>
+      <button id="listen-btn" type="button" class="primary">▶ 듣기</button>
+      <button id="playall-btn" type="button">⏩ 전체 듣기</button>
+      <button id="next-btn" type="button">다음 →</button>
+    </div>
+    <p class="tts-note" id="tts-note"></p>
+    <div id="gloss-bar"><span class="g-label">핵심 덩어리</span><span class="g-main" id="gloss-main"></span></div>
+    <div id="word-pop"></div>
+  </div>
+</main>
+<script>
+var SCENES = [{"name": "임금님의 비밀", "enTitle": "The King's Secret", "ko": "이 나라 임금님에게는 아무도 알아서는 안 되는 비밀이 있었어요. 임금님의 귀는 당나귀 귀처럼 길고 털이 많았어요. 그래서 임금님은 밤낮으로 높은 모자를 썼고, 궁궐의 누구도 임금님의 귀를 본 적이 없었어요.", "img": "kingears-scene1.webp", "sentences": [["The", "king", "of", "this", "land", "had", "a", "secret", "that", "no", "one", "must", "ever", "know."], ["His", "ears", "were", "long", "and", "furry,", "just", "like", "a", "donkey's", "ears."], ["So", "the", "king", "wore", "a", "tall", "hat,", "day", "and", "night,", "and", "no", "one", "in", "the", "palace", "ever", "saw", "his", "ears."]], "gloss": [[{"chunk": "The king of this land had a secret", "chunkKo": "이 나라 임금님에게는 비밀이 있었다", "from": 0, "to": 7, "surface": "had", "base": "have", "ko": "가지다, 있다"}, {"chunk": "that no one must ever know", "chunkKo": "아무도 그 비밀을 절대로 알아서는 안 됐다", "from": 8, "to": 13, "surface": "know", "base": "know", "ko": "알다"}], [{"chunk": "His ears were long and furry", "chunkKo": "임금님의 귀는 길고 털이 많았다", "from": 0, "to": 5, "surface": "were", "base": "be", "ko": "이다"}], [{"chunk": "So the king wore a tall hat", "chunkKo": "그래서 임금님은 높은 모자를 썼다", "from": 0, "to": 6, "surface": "wore", "base": "wear", "ko": "(모자를) 쓰다"}, {"chunk": "and no one in the palace ever saw his ears", "chunkKo": "그리고 궁궐의 누구도 임금님의 귀를 보지 못했다", "from": 10, "to": 19, "surface": "saw", "base": "see", "ko": "보다"}]]}, {"name": "이발사의 고민", "enTitle": "The Barber's Trouble", "ko": "마침내 임금님의 머리가 너무 길어져 젊은 이발사가 궁궐로 불려 왔어요. 모자가 벗겨지자 이발사의 가위가 허공에서 멈췄어요. 임금님이 차가운 눈으로 말했어요. \"너는 아무것도 보지 못했다. 이 비밀이 네 입을 떠나면 대가를 치를 것이다.\"", "img": "kingears-scene2.webp", "sentences": [["At", "last,", "the", "king's", "hair", "grew", "too", "long,", "and", "a", "young", "barber", "was", "called", "to", "the", "palace."], ["When", "the", "hat", "came", "off,", "the", "barber's", "scissors", "stopped", "in", "the", "air."], ["The", "king", "looked", "at", "him", "with", "cold", "eyes."], ["\"You", "saw", "nothing."], ["If", "this", "secret", "leaves", "your", "mouth,", "you", "will", "pay.\""]], "gloss": [[{"chunk": "the king's hair grew too long", "chunkKo": "임금님의 머리가 너무 길어졌다", "from": 2, "to": 7, "surface": "grew", "base": "grow", "ko": "자라다, 길어지다"}, {"chunk": "and a young barber was called", "chunkKo": "그리고 젊은 이발사가 불려 왔다", "from": 8, "to": 13, "surface": "called", "base": "call", "ko": "부르다"}], [{"chunk": "When the hat came off", "chunkKo": "모자가 벗겨졌다", "from": 0, "to": 4, "surface": "came", "base": "come off", "ko": "벗겨지다"}, {"chunk": "the barber's scissors stopped", "chunkKo": "이발사의 가위가 멈췄다", "from": 5, "to": 8, "surface": "stopped", "base": "stop", "ko": "멈추다"}], [{"chunk": "The king looked at him", "chunkKo": "임금님이 이발사를 쳐다봤다", "from": 0, "to": 4, "surface": "looked", "base": "look", "ko": "쳐다보다"}], [{"chunk": "\"You saw nothing", "chunkKo": "이발사는 아무것도 보지 못했다", "from": 0, "to": 2, "surface": "saw", "base": "see", "ko": "보다"}], [{"chunk": "If this secret leaves your mouth", "chunkKo": "이 비밀이 이발사의 입을 떠난다", "from": 0, "to": 5, "surface": "leaves", "base": "leave", "ko": "떠나다"}, {"chunk": "you will pay", "chunkKo": "이발사는 대가를 치를 것이다", "from": 6, "to": 8, "surface": "pay", "base": "pay", "ko": "대가를 치르다"}]]}, {"name": "대나무 숲", "enTitle": "The Bamboo Grove", "ko": "어느 아침 이발사는 더 이상 비밀을 참을 수 없었어요. 그는 마을에서 멀리 조용한 대나무 숲으로 달려가 부드러운 흙에 깊은 구멍을 파고, 입을 대고 온 힘을 다해 외쳤어요. \"임금님 귀는 당나귀 귀! 당나귀 귀!\" 그리고 구멍을 메우고 깃털처럼 가벼운 마음으로 집에 돌아왔어요.", "img": "kingears-scene3.webp", "sentences": [["One", "morning,", "the", "barber", "could", "bear", "the", "secret", "no", "longer."], ["He", "ran", "far", "from", "the", "village,", "to", "a", "quiet", "bamboo", "grove."], ["There", "he", "dug", "a", "deep", "hole", "in", "the", "soft", "earth,", "put", "his", "mouth", "to", "it,", "and", "shouted", "with", "all", "his", "strength:", "\"The", "king's", "ears", "are", "donkey", "ears!"], ["Donkey", "ears!\""], ["Then", "he", "filled", "the", "hole", "and", "walked", "home,", "light", "as", "a", "feather."]], "gloss": [[{"chunk": "the barber could bear the secret no longer", "chunkKo": "이발사는 더 이상 비밀을 참을 수 없었다", "from": 2, "to": 9, "surface": "bear", "base": "bear", "ko": "참다, 견디다"}], [{"chunk": "He ran", "chunkKo": "이발사는 달려갔다", "from": 0, "to": 1, "surface": "ran", "base": "run", "ko": "달리다"}], [{"chunk": "he dug a deep hole", "chunkKo": "이발사는 깊은 구멍을 팠다", "from": 1, "to": 5, "surface": "dug", "base": "dig", "ko": "파다"}, {"chunk": "put his mouth to it", "chunkKo": "이발사는 구멍에 입을 댔다", "from": 10, "to": 14, "surface": "put", "base": "put", "ko": "대다, 놓다"}, {"chunk": "and shouted", "chunkKo": "그리고 이발사는 외쳤다", "from": 15, "to": 16, "surface": "shouted", "base": "shout", "ko": "외치다"}, {"chunk": "\"The king's ears are donkey ears", "chunkKo": "임금님의 귀는 당나귀 귀다", "from": 21, "to": 26, "surface": "are", "base": "be", "ko": "이다"}], [{"chunk": "Donkey ears", "chunkKo": "당나귀 귀다", "from": 0, "to": 1, "surface": "ears", "base": "ear", "ko": "귀"}], [{"chunk": "Then he filled the hole", "chunkKo": "그리고 이발사는 구멍을 메웠다", "from": 0, "to": 4, "surface": "filled", "base": "fill", "ko": "메우다"}, {"chunk": "and walked home", "chunkKo": "그리고 이발사는 집으로 걸어갔다", "from": 5, "to": 7, "surface": "walked", "base": "walk", "ko": "걷다"}]]}, {"name": "바람이 전하는 소리", "enTitle": "The Wind Tells", "ko": "몇 주 뒤 강한 바람이 언덕을 휩쓸고 대나무 숲을 지나갔어요. 높은 줄기들이 굽으며 함께 노래했어요. \"임금님 귀는 당나귀 귀... 당나귀 귀...\" 나그네가 듣고 아이들이 들었고, 곧 온 나라가 웃으며 그 노래를 따라 했어요.", "img": "kingears-scene4.webp", "sentences": [["Weeks", "later,", "a", "strong", "wind", "swept", "over", "the", "hills", "and", "rushed", "through", "the", "bamboo", "grove."], ["The", "tall", "stems", "bent", "and", "sang", "together:", "\"The", "king's", "ears", "are", "donkey", "ears..."], ["donkey", "ears...\""], ["Travelers", "heard", "it,", "children", "heard", "it,", "and", "soon", "the", "whole", "country", "was", "laughing", "and", "repeating", "the", "song."]], "gloss": [[{"chunk": "a strong wind swept over the hills", "chunkKo": "강한 바람이 언덕을 휩쓸었다", "from": 2, "to": 8, "surface": "swept", "base": "sweep", "ko": "휩쓸다"}, {"chunk": "and rushed through the bamboo grove", "chunkKo": "그리고 바람이 대나무 숲을 빠르게 지나갔다", "from": 9, "to": 14, "surface": "rushed", "base": "rush", "ko": "빠르게 지나가다"}], [{"chunk": "The tall stems bent", "chunkKo": "높은 대나무 줄기들이 굽었다", "from": 0, "to": 3, "surface": "bent", "base": "bend", "ko": "굽다, 휘다"}, {"chunk": "and sang together", "chunkKo": "그리고 대나무 줄기들이 함께 노래했다", "from": 4, "to": 6, "surface": "sang", "base": "sing", "ko": "노래하다"}, {"chunk": "\"The king's ears are donkey ears", "chunkKo": "임금님의 귀는 당나귀 귀다", "from": 7, "to": 12, "surface": "are", "base": "be", "ko": "이다"}], [{"chunk": "donkey ears", "chunkKo": "당나귀 귀다", "from": 0, "to": 1, "surface": "ears", "base": "ear", "ko": "귀"}], [{"chunk": "Travelers heard it", "chunkKo": "나그네들이 그 소리를 들었다", "from": 0, "to": 2, "surface": "heard", "base": "hear", "ko": "듣다"}, {"chunk": "children heard it", "chunkKo": "아이들이 그 소리를 들었다", "from": 3, "to": 5, "surface": "heard", "base": "hear", "ko": "듣다"}, {"chunk": "and soon the whole country was laughing and repeating the song", "chunkKo": "그리고 곧 온 나라가 웃으며 그 노래를 따라 했다", "from": 6, "to": 16, "surface": "laughing", "base": "laugh", "ko": "웃다"}]]}, {"name": "더 이상 비밀이 아니야", "enTitle": "No Longer a Secret", "ko": "그 노래가 궁궐에 닿자 모두가 숨을 죽였어요. 하지만 임금님은 듣기만 하더니 크고 자유롭게 웃었어요. \"그동안 귀 한 쌍 때문에 숨어 살았다니!\" 그는 모두 앞에서 높은 모자를 벗었고, 긴 귀가 햇빛 속에 쑥 올라왔어요.", "img": "kingears-scene5.webp", "sentences": [["When", "the", "song", "reached", "the", "palace,", "everyone", "held", "their", "breath."], ["But", "the", "king", "only", "listened,", "and", "then", "he", "laughed", "—", "a", "big,", "free", "laugh."], ["\"All", "this", "time,", "I", "hid", "from", "a", "pair", "of", "ears!\""], ["he", "said."], ["He", "took", "off", "his", "tall", "hat", "in", "front", "of", "everyone,", "and", "his", "long", "ears", "stood", "up", "in", "the", "sunlight."]], "gloss": [[{"chunk": "When the song reached the palace", "chunkKo": "그 노래가 궁궐에 닿았다", "from": 0, "to": 5, "surface": "reached", "base": "reach", "ko": "닿다, 도착하다"}, {"chunk": "everyone held their breath", "chunkKo": "모두가 숨을 죽였다", "from": 6, "to": 9, "surface": "held", "base": "hold", "ko": "(숨을) 참다"}], [{"chunk": "But the king only listened", "chunkKo": "그러나 임금님은 듣기만 했다", "from": 0, "to": 4, "surface": "listened", "base": "listen", "ko": "듣다"}, {"chunk": "and then he laughed", "chunkKo": "그리고 임금님은 웃었다", "from": 5, "to": 8, "surface": "laughed", "base": "laugh", "ko": "웃다"}], [{"chunk": "I hid from a pair of ears", "chunkKo": "임금님은 귀 한 쌍을 피해 숨어 있었다", "from": 3, "to": 9, "surface": "hid", "base": "hide", "ko": "숨다"}], [{"chunk": "he said", "chunkKo": "임금님이 말했다", "from": 0, "to": 1, "surface": "said", "base": "say", "ko": "말하다"}], [{"chunk": "He took off his tall hat", "chunkKo": "임금님은 높은 모자를 벗었다", "from": 0, "to": 5, "surface": "took", "base": "take off", "ko": "벗다"}, {"chunk": "and his long ears stood up", "chunkKo": "그리고 임금님의 긴 귀가 쑥 올라왔다", "from": 10, "to": 15, "surface": "stood", "base": "stand up", "ko": "일어서다, 쑥 올라오다"}]]}];
+var AUDIO_DATA = {};
+var AUDIO_PREFIX = '../krashen-v18/assets/audio/';
+var IMG_PREFIX = '../krashen-v18/assets/img/';
+
+var state = { scene: 0, playing: false };
+var narrator = null, narratorTimer = null, readingTimer = null;
+var kxSentEls = [], kxSentData = [], kxSchedule = null, kxCurSent = -1;
+var kxWordEls = [], kxChunkOffsets = null, kxCurChunk = -1;
+var playAll = false, playAllTimer = null;
+
+function $(id) { return document.getElementById(id); }
+function cleanWord(tok) { return tok.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, ''); }
+
+/* ===== 단어 터치 팝업 (신규 기능) ===== */
+var WORDS = {"a": ["a", "하나의, 어떤 (부정관사)"], "air": ["air", "공기, 허공"], "all": ["all", "모든, 전부"], "and": ["and", "그리고"], "are": ["are · be", "~이다, ~있다 (be동사 현재형)"], "as": ["as", "~처럼, ~로서"], "at": ["at", "~에, ~에서"], "bamboo": ["bamboo", "대나무"], "barber": ["barber", "이발사"], "barber's": ["barber's", "이발사의"], "bear": ["bear", "참다, 견디다"], "bent": ["bent · bend", "굽었다, 휘었다"], "big": ["big", "큰"], "breath": ["breath", "숨, 호흡"], "but": ["but", "그러나, 하지만"], "called": ["called · call", "불렸다, 부른"], "came": ["came · come", "왔다"], "children": ["children · child", "아이들"], "cold": ["cold", "차가운"], "could": ["could · can", "~할 수 있었다"], "country": ["country", "나라"], "day": ["day", "낮, 하루"], "deep": ["deep", "깊은"], "donkey": ["donkey", "당나귀"], "donkey's": ["donkey's", "당나귀의"], "dug": ["dug · dig", "팠다"], "ears": ["ears · ear", "귀 (복수)"], "earth": ["earth", "흙, 땅"], "ever": ["ever", "한 번이라도, 절대로 (강조)"], "everyone": ["everyone", "모두, 모든 사람"], "eyes": ["eyes · eye", "눈 (복수)"], "far": ["far", "멀리"], "feather": ["feather", "깃털"], "filled": ["filled · fill", "메웠다, 채웠다"], "free": ["free", "자유로운"], "from": ["from", "~에서, ~로부터"], "front": ["front", "앞"], "furry": ["furry", "털이 많은"], "grew": ["grew · grow", "자랐다, 길어졌다"], "grove": ["grove", "(작은) 숲, 나무숲"], "had": ["had · have", "가졌다, 있었다"], "hair": ["hair", "머리카락, 머리"], "hat": ["hat", "모자"], "he": ["he", "그는 (남자 3인칭)"], "heard": ["heard · hear", "들었다"], "held": ["held · hold", "잡았다, (숨을) 참았다"], "hid": ["hid · hide", "숨었다, 숨겼다"], "hills": ["hills · hill", "언덕들"], "him": ["him", "그를, 그에게"], "his": ["his", "그의"], "hole": ["hole", "구멍"], "home": ["home", "집, 집으로"], "i": ["I", "나는"], "if": ["if", "만약 ~라면"], "in": ["in", "~안에, ~에서"], "it": ["it", "그것"], "just": ["just", "꼭, 마치"], "king": ["king", "임금님, 왕"], "king's": ["king's", "임금님의"], "know": ["know", "알다"], "land": ["land", "나라, 땅"], "last": ["last", "마지막, 마침내 (at last)"], "later": ["later", "나중에, 뒤에"], "laugh": ["laugh", "웃음"], "laughed": ["laughed · laugh", "웃었다"], "laughing": ["laughing · laugh", "웃고 있는"], "leaves": ["leaves · leave", "떠난다"], "light": ["light", "가벼운"], "like": ["like", "~처럼"], "listened": ["listened · listen", "귀 기울여 들었다"], "long": ["long", "긴"], "longer": ["longer", "더 이상 (no longer), 더 길게"], "looked": ["looked · look", "쳐다봤다"], "morning": ["morning", "아침"], "mouth": ["mouth", "입"], "must": ["must", "~해야 한다"], "night": ["night", "밤"], "no": ["no", "아무 ~도 없는, 아니다"], "nothing": ["nothing", "아무것도 (아닌 것)"], "of": ["of", "~의"], "off": ["off", "떨어져, 벗겨져"], "one": ["one", "하나, 한 사람"], "only": ["only", "단지, ~만"], "over": ["over", "~위로, ~를 넘어"], "pair": ["pair", "한 쌍"], "palace": ["palace", "궁궐"], "pay": ["pay", "대가를 치르다, 지불하다"], "put": ["put", "놓았다, 댔다"], "quiet": ["quiet", "조용한"], "ran": ["ran · run", "달렸다"], "reached": ["reached · reach", "닿았다, 도착했다"], "repeating": ["repeating · repeat", "따라 하고 있는, 반복하고 있는"], "rushed": ["rushed · rush", "빠르게 지나갔다"], "sang": ["sang · sing", "노래했다"], "said": ["said · say", "말했다"], "saw": ["saw · see", "봤다"], "scissors": ["scissors", "가위"], "secret": ["secret", "비밀"], "shouted": ["shouted · shout", "외쳤다"], "so": ["so", "그래서"], "soft": ["soft", "부드러운"], "song": ["song", "노래"], "soon": ["soon", "곧"], "stems": ["stems · stem", "줄기들"], "stood": ["stood · stand", "섰다, 솟아올랐다"], "stopped": ["stopped · stop", "멈췄다"], "strength": ["strength", "힘"], "strong": ["strong", "강한"], "sunlight": ["sunlight", "햇빛"], "swept": ["swept · sweep", "휩쓸었다"], "tall": ["tall", "높은, 키 큰"], "that": ["that", "그, ~라는"], "the": ["the", "그 (정관사)"], "their": ["their", "그들의"], "then": ["then", "그리고 나서, 그때"], "there": ["there", "거기에, 거기서"], "this": ["this", "이, 이것"], "through": ["through", "~를 지나, ~를 통해"], "time": ["time", "시간, 때"], "to": ["to", "~로, ~에게"], "together": ["together", "함께"], "too": ["too", "너무, 또한"], "took": ["took · take", "가져갔다, (모자를) 벗었다"], "travelers": ["travelers · traveler", "나그네들, 여행자들"], "up": ["up", "위로"], "village": ["village", "마을"], "walked": ["walked · walk", "걸어갔다"], "was": ["was · be", "~였다, 있었다 (be동사 과거)"], "weeks": ["weeks · week", "주들, 몇 주"], "were": ["were · be", "~였다, 있었다 (be동사 과거)"], "when": ["when", "~했을 때, 언제"], "whole": ["whole", "온, 전체의"], "will": ["will", "~할 것이다"], "wind": ["wind", "바람"], "with": ["with", "~와 함께, ~로"], "wore": ["wore · wear", "썼다, 입었다"], "you": ["you", "너는, 당신은"], "young": ["young", "젊은"], "your": ["your", "너의, 당신의"]};
+var wordPopTimer = null;
+function wordKey(tok) { return cleanWord(tok).toLowerCase(); }
+function hideWordPop() {
+  var pop = $('word-pop');
+  if (pop) pop.classList.remove('show');
+  if (wordPopTimer) { clearTimeout(wordPopTimer); wordPopTimer = null; }
+}
+function showWordPop(span, tok) {
+  var def = WORDS[wordKey(tok)];
+  if (!def) return;
+  var pop = $('word-pop');
+  var card = span.closest ? span.closest('.card') : null;
+  if (!pop || !card) return;
+  pop.innerHTML = '';
+  var wEl = document.createElement('span');
+  wEl.className = 'wp-word';
+  wEl.textContent = def[0];
+  var kEl = document.createElement('span');
+  kEl.textContent = def[1];
+  pop.appendChild(wEl);
+  pop.appendChild(kEl);
+  pop.classList.add('show');
+  var cardW = card.clientWidth;
+  var popW = pop.offsetWidth;
+  var left = span.offsetLeft + span.offsetWidth / 2 - popW / 2;
+  if (left < 4) left = 4;
+  if (left + popW > cardW - 4) left = Math.max(4, cardW - popW - 4);
+  pop.style.left = left + 'px';
+  var top = span.offsetTop - pop.offsetHeight - 8;
+  var art = $('art');
+  var artBottom = art ? art.offsetTop + art.offsetHeight : 0;
+  if (top < artBottom + 4) top = span.offsetTop + span.offsetHeight + 6;
+  pop.style.top = top + 'px';
+  if (wordPopTimer) clearTimeout(wordPopTimer);
+  wordPopTimer = setTimeout(hideWordPop, 3000);
+}
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (!(t && t.classList && t.classList.contains('has-def'))) hideWordPop();
+});
+
+function audioUrl(id) {
+  if (AUDIO_DATA[id]) return AUDIO_DATA[id];
+  return AUDIO_PREFIX + id + '.mp3';
+}
+function sentenceId() { return 'kingears-' + (state.scene + 1) + '-1'; }
+
+/* ===== 앱과 같은 추정 스케줄 (kxBuildSchedule) ===== */
+function kxBuildSchedule(sentences, duration) {
+  var dur = (isFinite(duration) && duration > 0) ? duration : 0;
+  var sentWeights = sentences.map(function (words) {
+    var s = 0; words.forEach(function (w) { s += Math.max(1, String(w).length); });
+    return Math.max(1, s);
+  });
+  var total = 0; sentWeights.forEach(function (w) { total += w; });
+  if (!total) total = 1;
+  var out = [], acc = 0;
+  sentences.forEach(function (words, si) {
+    var sStart = dur * acc / total;
+    acc += sentWeights[si];
+    var sEnd = (si === sentences.length - 1) ? dur : dur * acc / total;
+    out.push({ start: sStart, end: sEnd });
+  });
+  return out;
+}
+
+/* ===== 핵심 덩어리 뜻 표시 (신규 기능) ===== */
+function showGloss(sentIdx, chunkIdx) {
+  var chunks = (SCENES[state.scene].gloss || [])[sentIdx] || [];
+  var g = chunks[chunkIdx || 0];
+  var el = $('gloss-main');
+  if (!g) { el.textContent = '—'; return; }
+  el.innerHTML = '';
+  var line = document.createElement('div');
+  var chunk = document.createElement('span'); chunk.textContent = g.chunk;
+  var eq = document.createElement('span'); eq.className = 'g-eq'; eq.textContent = '=';
+  var ko = document.createElement('span'); ko.className = 'g-chunkko'; ko.textContent = g.chunkKo;
+  line.appendChild(chunk); line.appendChild(eq); line.appendChild(ko);
+  el.appendChild(line);
+  var sub = document.createElement('div');
+  sub.className = 'g-sub';
+  sub.textContent = '동사 ' + g.surface + ' → ' + g.base + ' = ' + g.ko;
+  el.appendChild(sub);
+}
+
+/* ===== 문장 하이라이트 (앱의 kxSetSync와 같은 동작 + 뜻 바 연동) ===== */
+/* ===== 문장 안 덩어리 시작 지점 (글자 수 비례 오프셋) ===== */
+function kxBuildChunkOffsets(sentences) {
+  var glosses = SCENES[state.scene].gloss || [];
+  return sentences.map(function (words, si) {
+    var weights = words.map(function (w) { return Math.max(1, String(w).length); });
+    var total = 0; weights.forEach(function (w) { total += w; });
+    if (!total) total = 1;
+    var chunks = glosses[si] || [];
+    if (!chunks.length) return [0];
+    return chunks.map(function (c) {
+      var acc = 0, i;
+      for (i = 0; i < c.from && i < weights.length; i++) acc += weights[i];
+      return acc / total;
+    });
+  });
+}
+
+/* ===== 본문 강조: 지금 활성 덩어리만 밑줄+강조 ===== */
+function applyChunkHighlight(sentIdx, chunkIdx) {
+  kxWordEls.forEach(function (spans) {
+    spans.forEach(function (w) { w.classList.remove('core'); w.classList.remove('verb'); });
+  });
+  var chunks = (SCENES[state.scene].gloss || [])[sentIdx] || [];
+  var c = chunks[chunkIdx];
+  var spans = kxWordEls[sentIdx];
+  if (!c || !spans) return;
+  for (var i = c.from; i <= c.to && i < spans.length; i++) {
+    spans[i].classList.add('core');
+    if (cleanWord(spans[i].textContent).toLowerCase() === c.surface) spans[i].classList.add('verb');
+  }
+}
+
+function kxSetSync(sentIdx, chunkIdx) {
+  var box = $('book-text');
+  if (!box || sentIdx < 0 || !kxSentEls[sentIdx]) { if (sentIdx < 0) clearReadingHighlight(); return; }
+  box.classList.add('reading-on');
+  if (chunkIdx == null) chunkIdx = 0;
+  if (sentIdx !== kxCurSent) {
+    kxSentEls.forEach(function (el, i) {
+      el.classList.toggle('now', i === sentIdx);
+      el.classList.toggle('past', i < sentIdx);
+    });
+    kxCurSent = sentIdx;
+    kxCurChunk = -1;
+  }
+  if (chunkIdx !== kxCurChunk) {
+    kxCurChunk = chunkIdx;
+    hideWordPop();
+    applyChunkHighlight(sentIdx, chunkIdx);
+    showGloss(sentIdx, chunkIdx);
+  }
+}
+function kxSyncTick(player) {
+  var dur = player.duration;
+  if (!isFinite(dur) || dur <= 0) { if (kxCurSent < 0) kxSetSync(0, 0); return; }
+  if (!kxSchedule) { kxSchedule = kxBuildSchedule(kxSentData, dur); kxChunkOffsets = kxBuildChunkOffsets(kxSentData); }
+  if (!kxSchedule.length) return;
+  var t = player.currentTime, si = 0, i;
+  for (i = 0; i < kxSchedule.length; i++) { if (t >= kxSchedule[i].start) si = i; }
+  var seg = kxSchedule[si];
+  var frac = (t - seg.start) / Math.max(0.001, seg.end - seg.start);
+  var offs = (kxChunkOffsets && kxChunkOffsets[si]) || [0];
+  var ci = 0;
+  for (i = 0; i < offs.length; i++) { if (frac >= offs[i]) ci = i; }
+  kxSetSync(si, ci);
+}
+function clearReadingHighlight() {
+  hideWordPop();
+  kxSchedule = null; kxChunkOffsets = null; kxCurSent = -1; kxCurChunk = -1;
+  var box = $('book-text');
+  if (box) box.classList.remove('reading-on');
+  kxSentEls.forEach(function (el) { el.classList.remove('now'); el.classList.remove('past'); });
+  kxWordEls.forEach(function (spans) {
+    spans.forEach(function (w) { w.classList.remove('core'); w.classList.remove('verb'); });
+  });
+}
+
+/* ===== 렌더링 ===== */
+function renderBookText() {
+  var sc = SCENES[state.scene];
+  kxSentData = sc.sentences;
+  kxSentEls = []; kxWordEls = []; kxSchedule = null; kxChunkOffsets = null; kxCurSent = -1; kxCurChunk = -1;
+  hideWordPop();
+  var box = $('book-text');
+  box.innerHTML = '';
+  box.classList.remove('reading-on');
+  sc.sentences.forEach(function (words, si) {
+    if (si > 0) box.appendChild(document.createTextNode(' '));
+    var sent = document.createElement('span');
+    sent.className = 'sent';
+    var spans = [];
+    words.forEach(function (tok, wi) {
+      if (wi > 0) sent.appendChild(document.createTextNode(' '));
+      var w = document.createElement('span');
+      w.className = 'w';
+      w.textContent = tok;
+      if (WORDS[wordKey(tok)]) {
+        w.classList.add('has-def');
+        w.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          showWordPop(w, tok);
+        });
+      }
+      sent.appendChild(w);
+      spans.push(w);
+    });
+    kxWordEls.push(spans);
+    sent.addEventListener('click', function () {
+      kxSentEls.forEach(function (el, i) {
+        el.classList.toggle('now', i === si);
+        el.classList.toggle('past', i < si);
+      });
+      kxCurSent = si;
+      kxCurChunk = 0;
+      applyChunkHighlight(si, 0);
+      showGloss(si, 0);
+    });
+    box.appendChild(sent);
+    kxSentEls.push(sent);
+  });
+}
+function render() {
+  var sc = SCENES[state.scene];
+  $('art').src = IMG_PREFIX + sc.img;
+  $('scene-name').textContent = (state.scene + 1) + '장 · ' + sc.name;
+  $('scene-en').textContent = sc.enTitle;
+  $('scene-ko').textContent = sc.ko;
+  $('prev-btn').disabled = state.scene === 0;
+  $('next-btn').disabled = state.scene === SCENES.length - 1;
+  renderBookText();
+  kxCurChunk = 0;
+  applyChunkHighlight(0, 0);
+  showGloss(0, 0);
+}
+
+/* ===== 재생 (앱의 playSentence 구조와 동일) ===== */
+function teardownPlayer(player) {
+  if (!player) return;
+  try { player.pause(); } catch (e) {}
+  try { player.removeAttribute('src'); } catch (e) {}
+  try { player.load(); } catch (e) {}
+}
+function stopNarration() {
+  if (narratorTimer) { clearInterval(narratorTimer); narratorTimer = null; }
+  if (readingTimer) { clearInterval(readingTimer); readingTimer = null; }
+  clearReadingHighlight();
+  if (narrator) { var old = narrator; narrator = null; teardownPlayer(old); }
+  setPlaying(false);
+}
+function finishPlayback(player) {
+  if (player !== narrator) return;
+  var advance = playAll && state.scene < SCENES.length - 1;
+  stopNarration();
+  if (advance) {
+    state.scene++;
+    render();
+    playAllTimer = setTimeout(function () {
+      playAllTimer = null;
+      if (playAll) playSentence(audioUrl(sentenceId()), false);
+    }, 450);
+  } else if (playAll) { setPlayAll(false); }
+}
+function playSentence(url, isRetry) {
+  stopNarration();
+  var player = new Audio();
+  player.preload = 'auto';
+  player.addEventListener('playing', function () {
+    if (player !== narrator) return;
+    setPlaying(true);
+    kxSetSync(0);
+  });
+  player.addEventListener('ended', function () { finishPlayback(player); });
+  player.addEventListener('error', function () { finishPlayback(player); });
+  narrator = player;
+  player.src = url;
+  try { player.load(); } catch (e) {}
+  setPlaying(true);
+  var promise;
+  try { promise = player.play(); } catch (e) { promise = null; }
+  if (promise && promise.then) {
+    promise.catch(function () {
+      if (player !== narrator) return;
+      if (!isRetry) playSentence(url, true);
+      else { stopNarration(); $('tts-note').textContent = '소리가 나오지 않으면 한 번 더 눌러주세요.'; }
+    });
+  }
+  var lastTime = -1, stuckTicks = 0;
+  narratorTimer = setInterval(function () {
+    if (player !== narrator) { clearInterval(narratorTimer); narratorTimer = null; return; }
+    var dur = player.duration, now = player.currentTime;
+    if (player.ended) { finishPlayback(player); return; }
+    if (isFinite(dur) && dur > 0 && now > 0 && now >= dur - 0.05) { finishPlayback(player); return; }
+    if (!player.paused && player.readyState >= 3 && now > 0) {
+      if (now === lastTime) { stuckTicks++; if (stuckTicks >= 7) { finishPlayback(player); return; } }
+      else stuckTicks = 0;
+    } else stuckTicks = 0;
+    lastTime = now;
+  }, 300);
+  if (readingTimer) { clearInterval(readingTimer); readingTimer = null; }
+  kxSchedule = null;
+  readingTimer = setInterval(function () {
+    if (player !== narrator) { clearInterval(readingTimer); readingTimer = null; return; }
+    kxSyncTick(player);
+  }, 100);
+}
+function setPlaying(on) {
+  state.playing = on;
+  $('listen-btn').classList.toggle('playing', on);
+  $('listen-btn').textContent = on ? '⏹ 처음부터' : '▶ 듣기';
+}
+function setPlayAll(on) {
+  playAll = on;
+  $('playall-btn').classList.toggle('playing', on);
+  $('playall-btn').textContent = on ? '⏹ 멈추기' : '⏩ 전체 듣기';
+  if (!on && playAllTimer) { clearTimeout(playAllTimer); playAllTimer = null; }
+}
+function goTo(i) {
+  if (i < 0 || i >= SCENES.length) return;
+  setPlayAll(false);
+  stopNarration();
+  state.scene = i;
+  render();
+}
+
+$('listen-btn').addEventListener('click', function () { setPlayAll(false); playSentence(audioUrl(sentenceId()), false); });
+$('playall-btn').addEventListener('click', function () {
+  if (playAll) { setPlayAll(false); stopNarration(); }
+  else { setPlayAll(true); playSentence(audioUrl(sentenceId()), false); }
+});
+$('prev-btn').addEventListener('click', function () { goTo(state.scene - 1); });
+$('next-btn').addEventListener('click', function () { goTo(state.scene + 1); });
+render();
+</script>
+</body>
+</html>
