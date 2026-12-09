@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>크라센 리더 · 레벨 테스트 (시범)</title>
+<title>크라센 리더 · 레벨 테스트 — 새 방식 (시범)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
@@ -12,10 +12,11 @@
   }
   .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
   h1 { font-size: 24px; margin-bottom: 6px; }
-  .sub { color: #666; font-size: 15px; margin-bottom: 20px; }
+  .sub { color: #666; font-size: 15px; margin-bottom: 20px; word-break: keep-all; }
   .bigbtn {
     display: block; width: 100%; padding: 18px; font-size: 19px; font-weight: 700;
     background: #1f7a5c; color: #fff; border: none; border-radius: 14px; cursor: pointer;
+    text-align: center; text-decoration: none;
   }
   .bigbtn:active { background: #17604a; }
   .ghostbtn {
@@ -28,35 +29,51 @@
     font-size: 13px; font-weight: 700; color: #1f7a5c; background: #e2efe9;
     padding: 4px 10px; border-radius: 999px;
   }
-  .bar { height: 8px; background: #ddd6c8; border-radius: 999px; overflow: hidden; margin-bottom: 22px; }
+  .bar { height: 8px; background: #ddd6c8; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
   .bar > div { height: 100%; background: #1f7a5c; width: 0%; transition: width .3s; }
-  .qtext { font-size: 20px; font-weight: 700; margin-bottom: 8px; word-break: keep-all; }
-  .qeng {
-    font-size: 17px; background: #fff; border: 1px solid #e3ddcf; border-radius: 12px;
-    padding: 14px; margin-bottom: 18px; word-break: keep-all;
+  .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 18px; }
+  .dots span { width: 9px; height: 9px; border-radius: 999px; background: #ddd6c8; }
+  .dots span.on { background: #1f7a5c; }
+  .dots span.now { background: #f0b429; }
+  .sentcard {
+    background: #fff; border: 1px solid #e3ddcf; border-radius: 16px;
+    padding: 26px 20px 20px; margin-bottom: 14px;
   }
-  .choice {
-    display: block; width: 100%; text-align: left; padding: 17px 16px; margin-bottom: 12px;
-    font-size: 18px; background: #fff; border: 2px solid #e3ddcf; border-radius: 14px; cursor: pointer;
-    word-break: keep-all;
+  .sent { font-size: 27px; font-weight: 700; line-height: 1.5; text-align: center; word-break: keep-all; }
+  .sent .new { color: #1f7a5c; background: #e2efe9; border-radius: 7px; padding: 0 5px; }
+  .meanbtn {
+    display: block; margin: 16px auto 0; padding: 9px 18px; font-size: 15px; font-weight: 700;
+    background: #f4f1ea; color: #666; border: 1px solid #e3ddcf; border-radius: 999px; cursor: pointer;
   }
-  .choice:active { border-color: #1f7a5c; }
-  .choice.right { background: #e2f4e9; border-color: #2e9e63; }
-  .choice.wrong { background: #fdeaea; border-color: #d9534f; }
-  .choice:disabled { cursor: default; opacity: 1; }
+  .gloss { margin-top: 16px; border-top: 1px dashed #e3ddcf; padding-top: 14px; }
+  .gchip {
+    display: inline-block; background: #f4f1ea; border: 1px solid #e3ddcf; border-radius: 10px;
+    padding: 5px 10px; margin: 0 6px 6px 0; font-size: 14px;
+  }
+  .gchip b { color: #1f7a5c; }
+  .gfull { font-size: 16px; font-weight: 700; margin-top: 4px; text-align: center; word-break: keep-all; }
+  .ansrow { display: flex; gap: 10px; }
+  .ans-yes {
+    flex: 1; padding: 18px 8px; font-size: 19px; font-weight: 700;
+    background: #1f7a5c; color: #fff; border: none; border-radius: 14px; cursor: pointer;
+  }
+  .ans-yes:active { background: #17604a; }
+  .ans-no {
+    flex: 1; padding: 18px 8px; font-size: 19px; font-weight: 700;
+    background: #fff; color: #444; border: 2px solid #e3ddcf; border-radius: 14px; cursor: pointer;
+  }
+  .ans-no:active { border-color: #999; }
+  .hint { font-size: 13px; color: #999; text-align: center; margin-top: 12px; word-break: keep-all; }
   .resultcard { background: #fff; border: 1px solid #e3ddcf; border-radius: 16px; padding: 20px; margin-bottom: 16px; }
-  .biglevel { font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+  .biglevel { font-size: 21px; font-weight: 800; margin-bottom: 4px; word-break: keep-all; }
   .biglevel span { color: #1f7a5c; }
-  .arearow { margin-bottom: 14px; }
-  .arearow .lab { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; margin-bottom: 5px; }
-  .arearow .track { height: 10px; background: #eee7d8; border-radius: 999px; overflow: hidden; }
-  .arearow .fill { height: 100%; background: #1f7a5c; }
-  .weak { font-size: 16px; background: #fdf3e3; border: 1px solid #f0dcb4; border-radius: 12px; padding: 14px; margin-bottom: 16px; word-break: keep-all; }
   .reco { font-size: 17px; word-break: keep-all; }
-  .note { font-size: 13px; color: #888; margin-top: 14px; }
+  .recaprow { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #f0ebdf; font-size: 15px; }
+  .recaprow:last-child { border-bottom: none; }
+  .recaprow .spine { font-weight: 800; }
+  .recaprow .what { color: #555; text-align: right; word-break: keep-all; }
+  .note { font-size: 13px; color: #888; margin-top: 14px; word-break: keep-all; }
   .hidden { display: none; }
-  .flowbox { margin-top: 22px; }
-  .flowbox svg { width: 100%; height: auto; display: block; border-radius: 16px; }
 </style>
 </head>
 <body>
@@ -64,344 +81,223 @@
 
   <!-- 시작 화면 -->
   <div id="screen-start">
-    <h1>레벨 테스트</h1>
-    <p class="sub">맞히면 한 단계 위로, 틀리면 한 단계 아래로 — 내 단계를 찾아가는 테스트예요.</p>
+    <h1>레벨 테스트 · 새 방식</h1>
+    <p class="sub">문장이 한 덩어리씩 길어져요. 뜻을 보지 않고 읽어 보고, 이해되면 "이해돼요"를 눌러 주세요.</p>
     <button class="bigbtn" id="btn-start">시작하기</button>
-    <div class="flowbox" id="flowchart-box"><svg viewBox="0 0 760 900" font-family="sans-serif" role="img" aria-label="레벨 테스트 진행 흐름도">
-  <rect x="0" y="0" width="760" height="900" fill="#fdf6e3"/>
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#333333"/>
-    </marker>
-  </defs>
-  <rect x="255" y="24" width="250" height="66" rx="20" fill="#cdeac0" stroke="#333333" stroke-width="3"/>
-  <text x="380" y="66" text-anchor="middle" font-size="25" font-weight="bold" fill="#222222">시작 · START</text>
-  <path d="M380,90 L380,124" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <rect x="215" y="128" width="330" height="78" rx="20" fill="#cfe4f7" stroke="#333333" stroke-width="3"/>
-  <text x="380" y="161" text-anchor="middle" font-size="25" font-weight="bold" fill="#222222">문제 출제</text>
-  <text x="380" y="186" text-anchor="middle" font-size="16" fill="#444444">QUESTION · 지금 단계에서 한 문제</text>
-  <path d="M380,206 L380,242" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <polygon points="380,246 540,326 380,406 220,326" fill="#fdeec2" stroke="#333333" stroke-width="3"/>
-  <text x="380" y="321" text-anchor="middle" font-size="25" font-weight="bold" fill="#222222">맞았나?</text>
-  <text x="380" y="346" text-anchor="middle" font-size="15" fill="#444444">CORRECT?</text>
-  <path d="M540,326 L660,326 L660,416" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <text x="600" y="306" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f7a5c">YES · 예</text>
-  <rect x="520" y="420" width="230" height="118" rx="20" fill="#cdeac0" stroke="#333333" stroke-width="3"/>
-  <text x="635" y="453" text-anchor="middle" font-size="23" font-weight="bold" fill="#222222">GO · 전진</text>
-  <text x="635" y="481" text-anchor="middle" font-size="19" fill="#222222">한 단계 위로</text>
-  <text x="635" y="506" text-anchor="middle" font-size="16" fill="#444444">연속 2회 정답이면</text>
-  <text x="635" y="528" text-anchor="middle" font-size="16" fill="#444444">그 단계 통과</text>
-  <path d="M635,420 L635,167 L553,167" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <path d="M220,326 L100,326 L100,416" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <text x="160" y="306" text-anchor="middle" font-size="20" font-weight="bold" fill="#c0392b">NO · 아니오</text>
-  <rect x="10" y="420" width="230" height="118" rx="20" fill="#f9d2d2" stroke="#333333" stroke-width="3"/>
-  <text x="125" y="453" text-anchor="middle" font-size="21" font-weight="bold" fill="#222222">RETURN · 돌아가기</text>
-  <text x="125" y="481" text-anchor="middle" font-size="19" fill="#222222">한 단계 아래로</text>
-  <text x="125" y="506" text-anchor="middle" font-size="16" fill="#444444">연속 2회 오답이면</text>
-  <text x="125" y="528" text-anchor="middle" font-size="16" fill="#444444">아래 단계로 확정</text>
-  <path d="M125,420 L125,167 L207,167" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <path d="M380,406 L380,596" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <text x="394" y="500" font-size="16" fill="#444444">더 갈 단계가 없으면</text>
-  <rect x="215" y="600" width="330" height="78" rx="20" fill="#e3d7f5" stroke="#333333" stroke-width="3"/>
-  <text x="380" y="633" text-anchor="middle" font-size="25" font-weight="bold" fill="#222222">레벨 확정</text>
-  <text x="380" y="658" text-anchor="middle" font-size="16" fill="#444444">LEVEL · 영역마다 확정</text>
-  <path d="M380,678 L380,712" stroke="#333333" stroke-width="5" fill="none" marker-end="url(#arr)"/>
-  <rect x="190" y="716" width="380" height="84" rx="20" fill="#ffe3c2" stroke="#333333" stroke-width="3"/>
-  <text x="380" y="751" text-anchor="middle" font-size="25" font-weight="bold" fill="#222222">결과</text>
-  <text x="380" y="776" text-anchor="middle" font-size="16" fill="#444444">RESULT · 영역별 진단 + 추천 이야기</text>
-  <text x="380" y="848" text-anchor="middle" font-size="17" fill="#333333">영역마다 이 회로를 돕니다 — 단어 · 뼈대 문장 · 살 붙은 긴 문장 · 이야기 이해</text>
-  <text x="380" y="876" text-anchor="middle" font-size="17" fill="#333333">맞히면 GO(위로 전진), 틀리면 RETURN(아래로 돌아가 다시)</text>
-</svg></div>
+    <p class="note">점수도, 틀렸다는 표시도 없어요. 멈추는 곳이 틀린 곳이 아니라, 지금 나에게 딱 맞는 시작점이에요.</p>
   </div>
 
-  <!-- 문제 화면 -->
-  <div id="screen-quiz" class="hidden">
+  <!-- 테스트 화면 -->
+  <div id="screen-test" class="hidden">
     <div class="topbar">
-      <div class="prog" id="prog-text">1 / 16</div>
-      <div class="areachip" id="area-chip">단어</div>
+      <div class="prog" id="prog-text">문장 1 / 4</div>
+      <div class="areachip" id="step-chip">1단계 문장</div>
     </div>
     <div class="bar"><div id="prog-fill"></div></div>
-    <div class="qtext" id="q-text"></div>
-    <div class="qeng hidden" id="q-eng"></div>
-    <div id="choices"></div>
+    <div class="dots" id="dots"></div>
+    <div class="sentcard">
+      <div class="sent" id="sent"></div>
+      <button class="meanbtn" id="btn-mean">뜻 확인하기</button>
+      <div class="gloss hidden" id="gloss">
+        <div id="gloss-chips"></div>
+        <div class="gfull" id="gloss-full"></div>
+      </div>
+    </div>
+    <div class="ansrow">
+      <button class="ans-yes" id="btn-yes">이해돼요</button>
+      <button class="ans-no" id="btn-no">잘 모르겠어요</button>
+    </div>
+    <p class="hint">뜻은 먼저 보지 말고 눌러 주세요. 모르면 멈추면 돼요.</p>
   </div>
 
   <!-- 결과 화면 -->
   <div id="screen-result" class="hidden">
-    <h1>테스트 결과</h1>
-    <p class="sub">지금 내 읽기 단계예요.</p>
+    <h1>여기부터 시작하면 딱 맞아요</h1>
+    <p class="sub">이해가 멈춘 곳이 지금의 나(i)예요. 거기서 한 뼘 위가 i+1, 가장 잘 스며드는 자리예요.</p>
     <div class="resultcard">
-      <div class="biglevel" id="overall-level"></div>
-      <div id="overall-next" style="font-size:15px;color:#666;"></div>
-    </div>
-    <div class="resultcard" id="area-results"></div>
-    <div class="weak" id="weak-box"></div>
-    <div class="resultcard">
-      <div style="font-weight:800;font-size:16px;margin-bottom:6px;">여기서 시작하세요</div>
+      <div class="biglevel" id="reco-title"></div>
       <div class="reco" id="reco-text"></div>
-      <div class="note">이번 시범에서는 듣기 영역을 재지 않았어요. 단어·뼈대 문장·살 붙은 문장·이야기 이해 네 가지만으로 잰 결과예요.</div>
     </div>
+    <div class="resultcard" id="recap-box"></div>
+    <a class="bigbtn" href="index.html">이야기 목록으로 가기</a>
     <button class="ghostbtn" id="btn-retry">다시 하기</button>
+    <p class="note">이 페이지는 새 방식 시범본이에요. 멈춘 문장이 있어도 괜찮아요 — 그 문장부터 이야기로 천천히 익숙해지면 돼요.</p>
   </div>
 
 </div>
 
 <script>
 "use strict";
-/* 문제은행 — 전부 해설 세트 9편(흥부전·콩쥐팥쥐·반쪽이·별주부전·단군·도깨비 방망이·혹부리 영감·임금님 귀·소가 된 게으름뱅이)의
-   핵심 단어·이해 문제·문법 포인트에 근거해 만들었다. area: vocab 단어 / skel 뼈대 문장 / flesh 살 붙은 문장 / story 이야기 이해 */
-const QUESTIONS = [
-/* ===== 단어 (vocab) ===== */
-{id:"v1",area:"vocab",level:1,src:"흥부전",q:"swallow 의 뜻은?",choices:["제비","참새","비둘기","까치"],answer:0},
-{id:"v2",area:"vocab",level:1,src:"단군",q:"cave 의 뜻은?",choices:["동굴","바다","숲","집"],answer:0},
-{id:"v3",area:"vocab",level:1,src:"임금님 귀는 당나귀 귀",q:"donkey 의 뜻은?",choices:["당나귀","말","소","양"],answer:0},
-{id:"v4",area:"vocab",level:1,src:"임금님 귀는 당나귀 귀",q:"bamboo 의 뜻은?",choices:["대나무","소나무","버드나무","갈대"],answer:0},
-{id:"v5",area:"vocab",level:2,src:"콩쥐팥쥐",q:"jar 의 뜻은?",choices:["독, 항아리","바구니","접시","상자"],answer:0},
-{id:"v6",area:"vocab",level:2,src:"콩쥐팥쥐",q:"toad 의 뜻은?",choices:["두꺼비","개구리","거북","도롱뇽"],answer:0},
-{id:"v7",area:"vocab",level:2,src:"소가 된 게으름뱅이",q:"mask 의 뜻은?",choices:["탈","모자","장갑","우산"],answer:0},
-{id:"v8",area:"vocab",level:2,src:"소가 된 게으름뱅이",q:"tool 의 뜻은?",choices:["도구, 연장","장난감","음식","악기"],answer:0},
-{id:"v9",area:"vocab",level:3,src:"흥부전",q:"greedy 의 뜻은?",choices:["욕심 많은","착한","부지런한","용감한"],answer:0},
-{id:"v10",area:"vocab",level:3,src:"콩쥐팥쥐",q:"feast 의 뜻은?",choices:["잔치, 연회","시장","재판","여행"],answer:0},
-{id:"v11",area:"vocab",level:3,src:"별주부전",q:"palace 의 뜻은?",choices:["궁전","오두막","동굴","창고"],answer:0},
-{id:"v12",area:"vocab",level:3,src:"임금님 귀는 당나귀 귀",q:"secret 의 뜻은?",choices:["비밀","약속","선물","소문"],answer:0},
-{id:"v13",area:"vocab",level:4,src:"콩쥐팥쥐",q:"flee 의 뜻은?",choices:["도망치다","숨다","걷다","자다"],answer:0},
-{id:"v14",area:"vocab",level:4,src:"별주부전",q:"tremble 의 뜻은?",choices:["떨다","웃다","노래하다","달리다"],answer:0},
-{id:"v15",area:"vocab",level:4,src:"임금님 귀는 당나귀 귀",q:"shout 의 뜻은?",choices:["외치다","속삭이다","울다","하소연하다"],answer:0},
-{id:"v16",area:"vocab",level:4,src:"임금님 귀는 당나귀 귀",q:"whisper 의 뜻은?",choices:["속삭이다","외치다","노래하다","설명하다"],answer:0},
-{id:"v17",area:"vocab",level:5,src:"흥부전",q:"envy 의 뜻은?",choices:["질투, 부러움","감사","기쁨","자랑"],answer:0},
-{id:"v18",area:"vocab",level:5,src:"단군",q:"endure 의 뜻은?",choices:["견디다, 참다","포기하다","숨기다","서두르다"],answer:0},
-{id:"v19",area:"vocab",level:5,src:"흥부전",q:"forgive 의 뜻은?",choices:["용서하다","벌주다","피하다","꾸짖다"],answer:0},
-{id:"v20",area:"vocab",level:5,src:"별주부전",q:"clever 의 뜻은?",choices:["영리한, 재치 있는","느긋한","무서운","시끄러운"],answer:0},
-{id:"v21",area:"vocab",level:6,src:"콩쥐팥쥐",q:"magistrate 의 뜻은?",choices:["원님, 지방 관리","상인","어부","의원"],answer:0},
-{id:"v22",area:"vocab",level:6,src:"소가 된 게으름뱅이",q:"hermit 의 뜻은?",choices:["도사, 은둔 수행자","장군","목수","대장장이"],answer:0},
-{id:"v23",area:"vocab",level:6,src:"단군",q:"sacred 의 뜻은?",choices:["신성한","평범한","위험한","낡은"],answer:0},
-{id:"v24",area:"vocab",level:6,src:"반쪽이",q:"mercy 의 뜻은?",choices:["자비, 용서","복수","약속","벌"],answer:0},
-/* ===== 뼈대 문장 (skel) — 주어+동사+결과 잡기 ===== */
-{id:"s1",area:"skel",level:1,src:"흥부전",eng:"The swallow returned.",q:"이 문장의 뼈대(주어+동사) 뜻은?",choices:["제비가 돌아왔다","제비가 날아갔다","흥부가 제비를 보았다","박이 열렸다"],answer:0},
-{id:"s2",area:"skel",level:1,src:"별주부전",eng:"The rabbit ran into the forest.",q:"이 문장의 뼈대(주어+동사)는 어느 것인가요?",choices:["토끼가 달렸다","토끼가 숲에서 잤다","용왕이 토끼를 보냈다","토끼가 간을 두고 왔다"],answer:0},
-{id:"s3",area:"skel",level:2,src:"흥부전",eng:"Kind Heungbu rescued a young swallow.",q:"이 문장의 뼈대(주어+동사+결과)는?",choices:["흥부가 어린 제비를 구했다","흥부가 제비에게 씨앗을 받았다","제비가 흥부를 구했다","흥부가 박을 탔다"],answer:0},
-{id:"s4",area:"skel",level:2,src:"소가 된 게으름뱅이",eng:"A farmer bought the fine strong ox.",q:"이 문장의 뼈대(주어+동사+결과)는?",choices:["농부가 튼튼한 소를 샀다","농부가 소를 팔았다","소가 농부를 샀다","농부가 쟁기를 고쳤다"],answer:0},
-{id:"s5",area:"skel",level:3,src:"콩쥐팥쥐",eng:"The magistrate tried the shoe on every girl in the village.",q:"이 문장의 뼈대(주어+동사+결과)는?",choices:["원님이 꽃신을 신겨 보았다","원님이 마을을 한 바퀴 돌았다","모든 처자가 꽃신을 신었다","원님이 꽃신을 만들었다"],answer:0},
-{id:"s6",area:"skel",level:3,src:"단군",eng:"Hwanung came down to Mount Taebaek.",q:"이 문장의 뼈대(주어+동사)는?",choices:["환웅이 내려왔다","환웅이 산에 올랐다","환인이 인장을 주었다","환웅이 도시를 세웠다"],answer:0},
-{id:"s7",area:"skel",level:4,src:"혹부리 영감",eng:"A greedy neighbor heard the story and ran to the hut the next night.",q:"이 문장에서 가장 먼저 나오는 뼈대는?",choices:["이웃이 이야기를 들었다","이웃이 오두막에서 잤다","영감이 노래를 불렀다","도깨비가 나타났다"],answer:0},
-{id:"s8",area:"skel",level:4,src:"도깨비 방망이",eng:"The woodcutter found an old, empty house and sat in a dark corner.",q:"이 문장의 뼈대는?",choices:["나무꾼이 빈집을 찾아 앉았다","나무꾼이 밤을 먹었다","도깨비가 집으로 들어왔다","나무꾼이 집을 지었다"],answer:0},
-{id:"s9",area:"skel",level:5,src:"흥부전",eng:"He caught a swallow, snapped its leg, and then nursed it tenderly.",q:"순서대로 읽을 때, 놀부가 가장 먼저 한 일은?",choices:["제비를 잡았다","다리를 부러뜨렸다","정성껏 간호했다","씨앗을 얻었다"],answer:0},
-{id:"s10",area:"skel",level:5,src:"혹부리 영감",eng:"The old man found an empty hut and decided to sleep there until morning.",q:"이 문장의 뼈대는?",choices:["영감이 빈 오두막을 발견하고 자기로 했다","영감이 아침에 일어났다","도깨비가 오두막에 나타났다","영감이 집으로 돌아갔다"],answer:0},
-{id:"s11",area:"skel",level:6,src:"소가 된 게으름뱅이",eng:"After a year of pulling the plow, the ox skin grew old and cracked.",q:"이 문장의 중심 뼈대는?",choices:["소 가죽이 낡아 갈라졌다","남자가 일 년 동안 쟁기를 끌었다","탈이 땅에 떨어졌다","남자가 다시 사람이 되었다"],answer:0},
-{id:"s12",area:"skel",level:6,src:"흥부전",eng:"Though Nolbu had lost everything, Heungbu forgave him and welcomed him home.",q:"이 문장의 중심 뼈대는?",choices:["흥부가 놀부를 용서하고 집으로 맞이했다","놀부가 모든 것을 잃었다","흥부가 복수했다","놀부가 집을 나갔다"],answer:0},
-/* ===== 살 붙은 긴 문장 (flesh) — 장소·시간·목적 덩어리 읽기 ===== */
-{id:"f0a",area:"flesh",level:1,src:"별주부전",eng:"The rabbit ran into the forest.",q:"토끼는 어디로 달아났나요?",choices:["숲","용궁","소나무 아래","마을"],answer:0},
-{id:"f0b",area:"flesh",level:2,src:"임금님 귀는 당나귀 귀",eng:"He ran far from the village, to a quiet bamboo grove.",q:"이발사는 어디로 달려갔나요?",choices:["조용한 대나무 숲","궁궐 마당","강가","시장"],answer:0},
-{id:"f1",area:"flesh",level:3,src:"별주부전",eng:"I left it under a pine tree on the land.",q:"토끼는 간을 어디에 두고 왔다고 했나요?",choices:["육지의 소나무 아래","용궁의 침대 아래","숲속 바위 위","집 안 상자 속"],answer:0},
-{id:"f2",area:"flesh",level:3,src:"단군",eng:"He built a walled city called Asadal at the foot of the mountain.",q:"도시는 어디에 세워졌나요?",choices:["산기슭","강 한가운데","바다 위 섬","구름 위"],answer:0},
-{id:"f3",area:"flesh",level:4,src:"혹부리 영감",eng:"A greedy neighbor heard the story and ran to the hut the next night.",q:"이웃은 언제 오두막으로 달려갔나요?",choices:["다음 날 밤","그날 아침","비 오던 날 낮","일 년 뒤"],answer:0},
-{id:"f4",area:"flesh",level:4,src:"소가 된 게으름뱅이",eng:"A farmer bought the fine strong ox and put a plow on his back from sunrise to sunset.",q:"소는 언제부터 언제까지 일했나요?",choices:["해 뜰 때부터 해 질 때까지","아침부터 점심까지","밤부터 새벽까지","봄부터 가을까지"],answer:0},
-{id:"f5",area:"flesh",level:4,src:"반쪽이",eng:"A poor but loving couple prayed for a child for many years.",q:"부부는 얼마나 오래 빌었나요?",choices:["몇 년 동안","백 일 동안","하룻밤 동안","한 달 동안"],answer:0},
-{id:"f6",area:"flesh",level:4,src:"임금님 귀는 당나귀 귀",eng:"There he dug a deep hole in the soft earth.",q:"이발사는 구멍을 어디에 팠나요?",choices:["부드러운 흙","단단한 바위","강바닥","궁궐 마당"],answer:0},
-{id:"f7",area:"flesh",level:5,src:"흥부전",eng:"He caught a swallow, snapped its leg, and then nursed it tenderly — all to win a magic seed.",q:"맨 뒤 덩어리(all to win a magic seed)가 알려 주는 것은?",choices:["이 모든 행동의 목적","행동이 일어난 장소","행동한 시간","행동한 방법"],answer:0},
-{id:"f8",area:"flesh",level:5,src:"단군",eng:"Eat only this mugwort and garlic, and stay in a cave without sunlight for one hundred days.",q:"곰과 호랑이가 지켜야 할 조건은?",choices:["쑥과 마늘만 먹고 햇빛 없는 동굴에서 백 일 지내기","쑥만 먹고 강가에서 백 일 지내기","마늘만 먹고 산에서 백 일 달리기","아무것도 먹지 않고 집에서 백 일 자기"],answer:0},
-{id:"f9",area:"flesh",level:5,src:"도깨비 방망이",eng:"The woodcutter found an old, empty house and sat in a dark corner, eating chestnuts from his pocket.",q:"나무꾼은 앉아서 무엇을 하고 있었나요?",choices:["주머니의 밤을 먹고 있었다","노래를 부르고 있었다","잠을 자고 있었다","편지를 읽고 있었다"],answer:0},
-{id:"f10",area:"flesh",level:6,src:"흥부전",eng:"When they sawed the gourd open, gold coins and shining jewels poured out.",q:"순서대로 읽으면, 먼저 일어나는 일은?",choices:["박을 톱으로 켰다","금화와 보석이 쏟아졌다","흥부가 부자가 되었다","제비가 씨앗을 가져왔다"],answer:0},
-{id:"f11",area:"flesh",level:6,src:"별주부전",eng:"The moment his feet touched the ground, the rabbit ran into the forest.",q:"토끼는 언제 숲으로 달렸나요?",choices:["발이 땅에 닿자마자","다음 날 아침","용왕이 잠든 뒤","비가 그친 뒤"],answer:0},
-{id:"f12",area:"flesh",level:6,src:"콩쥐팥쥐",q:"꽃신이 콩쥐에게 맞춤처럼 꼭 맞았다는 뜻의 덩어리는 어느 것인가요?",choices:["like it was made for her","It pinched Patjwi's foot","Fill it to the top before dinner","the water rose at last"],answer:0},
-/* ===== 이야기 이해 (story) ===== */
-{id:"t1",area:"story",level:1,src:"별주부전",q:"용왕을 낫게 하려면 무엇이 필요하다고 했나요?",choices:["토끼의 간","쑥과 마늘","마법의 씨앗","요술 방망이"],answer:0},
-{id:"t2",area:"story",level:1,src:"반쪽이",q:"반쪽이가 싸워 이긴 동물은 무엇인가요?",choices:["호랑이","도깨비","용왕","곰"],answer:0},
-{id:"t3",area:"story",level:2,src:"흥부전",q:"흥부가 구해 준 동물은 무엇인가요?",choices:["제비","토끼","두꺼비","소"],answer:0},
-{id:"t4",area:"story",level:2,src:"혹부리 영감",q:"영감은 왜 빈 오두막에서 자기로 했나요?",choices:["비가 내리기 시작해서","집이 너무 멀어서","노래를 부르고 싶어서","도깨비를 만나려고"],answer:0},
-{id:"t5",area:"story",level:3,src:"흥부전",q:"제비는 왜 흥부에게 마법의 씨앗을 가져왔나요?",choices:["다친 자신을 구해 준 은혜를 갚으려고","흥부가 달라고 부탁해서","놀부가 시켜서","씨앗이 너무 많아서"],answer:0},
-{id:"t6",area:"story",level:3,src:"콩쥐팥쥐",q:"독의 물은 어떻게 마침내 차오를 수 있었나요?",choices:["두꺼비가 몸으로 구멍을 막아 줘서","비가 많이 와서","콩쥐가 손으로 막아서","팥쥐가 도와줘서"],answer:0},
-{id:"t7",area:"story",level:3,src:"단군",q:"백 일의 시험을 끝까지 견뎌 여인이 된 동물은?",choices:["곰","호랑이","제비","두꺼비"],answer:0},
-{id:"t8",area:"story",level:3,src:"임금님 귀는 당나귀 귀",q:"이발사는 비밀을 어디에 대고 외쳤나요?",choices:["대나무 숲에 판 구멍","강가의 바위","궁궐 마당","시장 한가운데"],answer:0},
-{id:"t9",area:"story",level:4,src:"별주부전",q:"별주부는 토끼를 어떻게 용궁으로 유인했나요?",choices:["보석과 맛있는 음식, 매일 있는 음악을 자랑해서","간이 필요하다고 솔직히 말해서","선물을 잔뜩 주겠다고 약속해서","용왕이 무섭다고 겁을 줘서"],answer:0},
-{id:"t10",area:"story",level:4,src:"반쪽이",q:"반쪽이는 호랑이를 어떻게 물리쳤나요?",choices:["꼬리를 붙잡고 빙빙 돌려서","큰 소리로 울어서","나무 위로 도망쳐서","돌을 던져서"],answer:0},
-{id:"t11",area:"story",level:4,src:"도깨비 방망이",q:"도깨비들은 왜 갑자기 도망쳤나요?",choices:["밤 깨무는 소리를 천장이 무너지는 소리로 착각해서","나무꾼이 너무 무서워서","비가 쏟아져서","해가 떠서"],answer:0},
-{id:"t12",area:"story",level:4,src:"혹부리 영감",q:"도깨비들이 영감의 혹을 사겠다고 한 까닭은?",choices:["노래가 혹에서 나온다고 믿어서","혹이 금으로 만들어져서","영감이 팔라고 졸라서","방망이와 바꾸고 싶어서"],answer:0},
-{id:"t13",area:"story",level:5,src:"흥부전",q:"놀부의 박에서는 왜 보물 대신 도깨비가 나왔나요?",choices:["선행이 아니라 씨앗을 얻으려는 흉내였기 때문에","박이 덜 익어서","제비가 거짓말을 해서","흥부가 몰래 바꿔 놓아서"],answer:0},
-{id:"t14",area:"story",level:5,src:"소가 된 게으름뱅이",q:"남자는 왜 탈을 벗지 못했나요?",choices:["손이 발굽으로 바뀌고 탈이 피부처럼 붙어 버려서","도사가 탈에 마법을 걸어서","아내가 탈을 숨겨서","탈이 너무 무거워서"],answer:0},
-{id:"t15",area:"story",level:5,src:"혹부리 영감",q:"이웃은 왜 혹이 두 개가 됐나요?",choices:["도깨비들이 혹을 훔친 도둑으로 오해해 도로 붙여 줘서","노래를 부르지 못해서","방망이를 잃어버려서","오두막에서 잠만 자서"],answer:0},
-{id:"t16",area:"story",level:5,src:"콩쥐팥쥐",q:"원님은 꽃신의 주인을 어떻게 가려냈나요?",choices:["마을의 모든 처자에게 직접 신겨 봐서","꽃신의 길이를 재 봐서","팥쥐의 말을 그대로 믿어서","새어머니에게 물어봐서"],answer:0},
-{id:"t17",area:"story",level:6,src:"소가 된 게으름뱅이",q:"다시 사람이 된 남자가 깨달은 것은?",choices:["일은 벌이 아니라 사람으로 사는 선물이다","소로 사는 것이 더 편하다","탈을 쓰면 안 된다","도사의 말은 믿으면 안 된다"],answer:0},
-{id:"t18",area:"story",level:6,src:"흥부전",q:"모든 것을 잃은 놀부를 흥부는 어떻게 대했나요?",choices:["복수하지 않고 용서해 집으로 맞이했다","다시는 만나지 않았다","재산을 나눠 달라고 요구했다","마을에서 내쫓았다"],answer:0},
-{id:"t19",area:"story",level:6,src:"임금님 귀는 당나귀 귀",q:"비밀이 온 나라에 퍼진 뒤, 임금님은 어떻게 했나요?",choices:["화내지 않고 크게 웃으며 스스로 모자를 벗었다","이발사를 불러 벌을 줬다","더 높은 모자를 만들었다","궁궐을 떠나 숨어 살았다"],answer:0},
-{id:"t20",area:"story",level:6,src:"별주부전",eng:"A quick, clever mind saved his life.",q:"이 마지막 문장이 말하는 것은?",choices:["토끼의 재빠른 꾀가 목숨을 구했다는 것","별주부의 충성심이 용왕을 낫게 했다는 것","용왕의 자비가 토끼를 살렸다는 것","간이 정말 약이 됐다는 것"],answer:0}
+/* 새 방식 레벨 테스트 — '속이 보이는 문법영어'
+   뼈대(주어+동사 고정) 문장에 덩어리를 대상 → 장소 → 시간 → 함께 순으로 하나씩 붙여 간다.
+   정답·오답·점수 없음. "이해돼요"면 다음 단계, "잘 모르겠어요"면 그 사다리는 거기서 멈춘다.
+   사다리 4개의 멈춘 지점을 모아(triangulate) 시작 이야기 단계를 추천한다. */
+const LADDERS = [
+  { spine: "I go", label: "가기", steps: [
+    { chunks: [["I go", "가요"]], ko: "나는 가요." },
+    { chunks: [["I go", "가요"], ["to school", "학교에"]], ko: "나는 학교에 가요." },
+    { chunks: [["I go", "가요"], ["to school", "학교에"], ["by bus", "버스로"]], ko: "나는 버스로 학교에 가요." },
+    { chunks: [["I go", "가요"], ["to school", "학교에"], ["by bus", "버스로"], ["every morning", "매일 아침"]], ko: "나는 매일 아침 버스로 학교에 가요." },
+    { chunks: [["I go", "가요"], ["to school", "학교에"], ["by bus", "버스로"], ["every morning", "매일 아침"], ["with my friend", "친구와 함께"]], ko: "나는 매일 아침 친구와 함께 버스로 학교에 가요." }
+  ]},
+  { spine: "I eat", label: "먹기", steps: [
+    { chunks: [["I eat", "먹어요"]], ko: "나는 먹어요." },
+    { chunks: [["I eat", "먹어요"], ["rice", "밥을"]], ko: "나는 밥을 먹어요." },
+    { chunks: [["I eat", "먹어요"], ["rice", "밥을"], ["at home", "집에서"]], ko: "나는 집에서 밥을 먹어요." },
+    { chunks: [["I eat", "먹어요"], ["rice", "밥을"], ["at home", "집에서"], ["every evening", "매일 저녁"]], ko: "나는 매일 저녁 집에서 밥을 먹어요." },
+    { chunks: [["I eat", "먹어요"], ["rice", "밥을"], ["at home", "집에서"], ["every evening", "매일 저녁"], ["with my family", "가족과 함께"]], ko: "나는 매일 저녁 가족과 함께 집에서 밥을 먹어요." }
+  ]},
+  { spine: "I buy", label: "사기", steps: [
+    { chunks: [["I buy", "사요"]], ko: "나는 사요." },
+    { chunks: [["I buy", "사요"], ["milk", "우유를"]], ko: "나는 우유를 사요." },
+    { chunks: [["I buy", "사요"], ["milk", "우유를"], ["at the store", "가게에서"]], ko: "나는 가게에서 우유를 사요." },
+    { chunks: [["I buy", "사요"], ["milk", "우유를"], ["at the store", "가게에서"], ["after work", "일 끝나고"]], ko: "나는 일 끝나고 가게에서 우유를 사요." },
+    { chunks: [["I buy", "사요"], ["milk", "우유를"], ["at the store", "가게에서"], ["after work", "일 끝나고"], ["for my family", "가족을 위해"]], ko: "나는 가족을 위해 일 끝나고 가게에서 우유를 사요." }
+  ]},
+  { spine: "I take", label: "타기", steps: [
+    { chunks: [["I take", "타요"]], ko: "나는 타요." },
+    { chunks: [["I take", "타요"], ["the bus", "버스를"]], ko: "나는 버스를 타요." },
+    { chunks: [["I take", "타요"], ["the bus", "버스를"], ["to the market", "시장에 가려고"]], ko: "나는 시장에 가려고 버스를 타요." },
+    { chunks: [["I take", "타요"], ["the bus", "버스를"], ["to the market", "시장에 가려고"], ["on Saturday", "토요일에"]], ko: "나는 토요일에 시장에 가려고 버스를 타요." },
+    { chunks: [["I take", "타요"], ["the bus", "버스를"], ["to the market", "시장에 가려고"], ["on Saturday", "토요일에"], ["with my wife", "아내와 함께"]], ko: "나는 토요일에 아내와 함께 시장에 가려고 버스를 타요." }
+  ]}
 ];
 
-/* ===== 적응 회로 (플로차트 그대로) =====
-   문제 출제 → 정답인가?
-     YES → GO: 한 단계 위로 전진. 연속 2회 정답이면 그 단계 통과로 확정(기록).
-     NO  → RETURN: 한 단계 아래로 돌아가 그 단계 문제를 다시. 연속 2회 오답이면 아래 단계로 레벨 확정 → 영역 종료.
-   6단계에서 맞히면 더 갈 단계가 없어 종료. 영역당 최대 8문항까지만 돌아 무한 반복을 막는다.
-   영역 4개를 차례로 돌고, 영역 레벨은 '통과 확정 단계 → 맞힌 가장 높은 단계 → 1' 순으로 정한다. */
-const AREAS = [
-  {key:"vocab", name:"단어"},
-  {key:"skel",  name:"뼈대 문장"},
-  {key:"flesh", name:"살 붙은 긴 문장"},
-  {key:"story", name:"이야기 이해"}
-];
-const LEVEL_NAMES = {1:"뼈대",2:"대상",3:"하루",4:"대화",5:"서술",6:"먼 이야기"};
-const START_LEVEL = 3, MAX_LEVEL = 6, MIN_LEVEL = 1, PER_AREA_MAX = 8;
+const TOTAL = LADDERS.reduce(function (n, l) { return n + l.steps.length; }, 0);
+let L = 0;        /* 지금 사다리 번호 */
+let S = 0;        /* 지금 단계 번호 (0부터) */
+let answered = 0; /* 지금까지 답한 문장 수 */
+let depths = [];  /* 사다리마다 이해한 단계 수 (0~5) */
 
-let S = null;
-function newAreaState(a){
-  return {key:a.key, name:a.name, level:START_LEVEL, cStreak:0, wStreak:0,
-          asked:0, correct:0, best:0, passed:0, finalLevel:0, done:false, used:{}};
-}
-function resetAll(){
-  S = {areaIdx:0, total:0, areas:AREAS.map(newAreaState), current:null, lock:false};
-}
-function cur(){ return S.areas[S.areaIdx]; }
+function el(id) { return document.getElementById(id); }
 
-function pickQuestion(st){
-  const offs = [0,-1,1,-2,2,-3,3,-4,4,-5,5];
-  for (const o of offs){
-    const lv = st.level + o;
-    if (lv < MIN_LEVEL || lv > MAX_LEVEL) continue;
-    const pool = QUESTIONS.filter(q => q.area===st.key && q.level===lv && !st.used[q.id]);
-    if (pool.length) return pool[Math.floor(Math.random()*pool.length)];
-  }
-  return null;
-}
+function render() {
+  const lad = LADDERS[L];
+  const step = lad.steps[S];
+  el("prog-text").textContent = "문장 " + (L + 1) + " / " + LADDERS.length;
+  el("step-chip").textContent = (S + 1) + "단계 문장";
+  el("prog-fill").style.width = Math.round(answered / TOTAL * 100) + "%";
 
-function finishArea(st){
-  st.done = true;
-  st.finalLevel = st.passed || st.best || 1;
-}
-function advance(){
-  let st = cur();
-  while (st && st.done){
-    S.areaIdx++;
-    if (S.areaIdx >= AREAS.length){ showResult(); return; }
-    st = cur();
-  }
-  presentNext();
-}
-function presentNext(){
-  const st = cur();
-  if (st.asked >= PER_AREA_MAX && !st.done) finishArea(st);
-  if (st.done){ advance(); return; }
-  const q = pickQuestion(st);
-  if (!q){ finishArea(st); advance(); return; }
-  st.used[q.id] = true;
-  S.current = {q:q, levelAsked:q.level};
-  renderQuestion(q);
-}
-
-function shuffle(arr){
-  const a = arr.slice();
-  for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
-  return a;
-}
-
-function renderQuestion(q){
-  document.getElementById("prog-text").textContent = (S.total+1) + "번째 문제";
-  document.getElementById("area-chip").textContent = cur().name + " · " + q.level + "단계";
-  const doneFrac = (S.areaIdx + Math.min(cur().asked, PER_AREA_MAX)/PER_AREA_MAX) / AREAS.length;
-  document.getElementById("prog-fill").style.width = Math.round(doneFrac*100) + "%";
-  document.getElementById("q-text").textContent = q.q;
-  const eng = document.getElementById("q-eng");
-  if (q.eng){ eng.textContent = q.eng; eng.classList.remove("hidden"); }
-  else { eng.textContent = ""; eng.classList.add("hidden"); }
-  const box = document.getElementById("choices");
-  box.innerHTML = "";
-  const opts = shuffle(q.choices.map((c,i)=>({t:c, ok:i===q.answer})));
-  opts.forEach(o=>{
-    const b = document.createElement("button");
-    b.className = "choice"; b.textContent = o.t;
-    b.onclick = ()=>answer(b, o.ok);
-    box.appendChild(b);
+  const dots = el("dots");
+  dots.innerHTML = "";
+  lad.steps.forEach(function (_, i) {
+    const d = document.createElement("span");
+    if (i < S) d.className = "on";
+    else if (i === S) d.className = "now";
+    dots.appendChild(d);
   });
-  S.lock = false;
+
+  const sent = el("sent");
+  sent.innerHTML = "";
+  step.chunks.forEach(function (c, i) {
+    const sp = document.createElement("span");
+    sp.textContent = c[0];
+    if (i === step.chunks.length - 1 && S > 0) sp.className = "new";
+    sent.appendChild(sp);
+    sent.appendChild(document.createTextNode(i < step.chunks.length - 1 ? " " : "."));
+  });
+
+  const chips = el("gloss-chips");
+  chips.innerHTML = "";
+  step.chunks.forEach(function (c) {
+    const g = document.createElement("span");
+    g.className = "gchip";
+    g.innerHTML = "<b></b> ";
+    g.querySelector("b").textContent = c[0];
+    g.appendChild(document.createTextNode(c[1]));
+    chips.appendChild(g);
+  });
+  el("gloss-full").textContent = step.ko;
+  el("gloss").classList.add("hidden");
+  el("btn-mean").textContent = "뜻 확인하기";
 }
 
-function answer(btn, ok){
-  if (S.lock) return;
-  S.lock = true;
-  const st = cur();
-  const lv = S.current.levelAsked;
-  st.asked++; S.total++;
-  document.querySelectorAll(".choice").forEach(b=>{
-    b.disabled = true;
-    if (b.textContent === S.current.q.choices[S.current.q.answer]) b.classList.add("right");
-  });
-  if (ok){ st.correct++; if (lv > st.best) st.best = lv; }
-  else btn.classList.add("wrong");
+function nextLadder() {
+  L++; S = 0;
+  if (L >= LADDERS.length) { showResult(); return; }
+  render();
+}
 
-  /* 회로 분기 */
-  if (ok){
-    st.cStreak++; st.wStreak = 0;
-    if (st.cStreak >= 2 && lv > st.passed) st.passed = lv;  /* 연속 2회 정답 → 그 단계 통과 확정 */
-    if (lv >= MAX_LEVEL){ finishArea(st); }                 /* 더 갈 단계 없음 → 종료 */
-    else { st.level = lv + 1; }                             /* GO: 한 단계 위로 전진 */
+function onYes() {
+  answered++;
+  if (S >= LADDERS[L].steps.length - 1) {
+    depths[L] = LADDERS[L].steps.length;
+    nextLadder();
   } else {
-    st.wStreak++; st.cStreak = 0;
-    if (st.wStreak >= 2){ finishArea(st); }                 /* 연속 2회 오답 → 아래 단계로 확정, 종료 */
-    else if (lv > MIN_LEVEL){ st.level = lv - 1; }          /* RETURN: 한 단계 아래로 돌아가 다시 */
-    else { st.level = MIN_LEVEL; }                          /* 1단계에서는 머물러 한 문제 더 */
+    S++;
+    render();
   }
-  if (!st.done && st.asked >= PER_AREA_MAX) finishArea(st);
-  setTimeout(()=>{ if (st.done) advance(); else presentNext(); }, 1000);
 }
 
-const WEAK_MSG = {
-  vocab:"단어 — 이야기 속 핵심 단어를 더 익히면 문장이 훨씬 쉽게 읽혀요.",
-  skel:"뼈대 문장 — 주어와 동사를 먼저 잡는 연습이 필요해요.",
-  flesh:"살 붙은 긴 문장 — 장소·시간·목적 덩어리를 뒤에서 하나씩 붙여 읽는 연습이 필요해요.",
-  story:"이야기 이해 — 장면마다 무슨 일이 있었는지 떠올리며 읽는 연습이 필요해요."
-};
-const RECO = {
-  1:"「흥부전」을 쉬움 단계부터 천천히 시작해 보세요. 뼈대 문장만으로 읽히는 이야기예요.",
-  2:"「흥부전」 보통 단계로 시작해 보세요. 대상이 붙은 문장에 익숙해지는 단계예요.",
-  3:"「콩쥐팥쥐」 보통 단계가 잘 맞아요. 장소와 시간이 붙은 문장을 만나는 단계예요.",
-  4:"「반쪽이」 보통 단계로 시작하고, 익숙해지면 도전 단계로 올라가 보세요.",
-  5:"「별주부전」 도전 단계에 도전해 보세요. 이유와 느낌이 붙은 서술 문장 단계예요.",
-  6:"「단군」 도전 단계도 거뜬해요. 이제 더 긴 이야기로 넓혀 가 보세요."
-};
+function onNo() {
+  answered++;
+  depths[L] = S; /* 이해한 문장은 지금 단계 앞까지 */
+  nextLadder();
+}
 
-function showResult(){
-  document.getElementById("screen-quiz").classList.add("hidden");
-  document.getElementById("screen-result").classList.remove("hidden");
-  const levels = S.areas.map(a=>a.finalLevel);
-  const overall = Math.max(1, Math.min(6, Math.round(levels.reduce((x,y)=>x+y,0)/levels.length)));
-  document.getElementById("overall-level").innerHTML =
-    "전체 <span>" + overall + "단계 · " + LEVEL_NAMES[overall] + "</span>";
-  document.getElementById("overall-next").textContent =
-    overall < 6 ? ("다음 목표는 " + (overall+1) + "단계 '" + LEVEL_NAMES[overall+1] + "' 이에요.")
-                : "가장 높은 단계예요. 긴 문장도 속이 보이게 읽을 수 있어요.";
-  const box = document.getElementById("area-results");
+const BANDS = [
+  { max: 1.5, title: "이솝우화 1단계 · 쉬움부터",
+    text: "짧은 뼈대 문장이 딱 맞는 자리예요. 「토끼와 거북이」 같은 이솝우화를 쉬움 단계로 천천히 시작해 보세요." },
+  { max: 2.5, title: "전래동화 2단계 · 쉬움부터",
+    text: "대상과 장소가 붙은 문장이 익숙해지는 자리예요. 「흥부전」을 쉬움 단계로 시작해 보세요." },
+  { max: 3.5, title: "전래동화 2단계 · 보통부터",
+    text: "시간까지 붙은 문장이 읽히는 자리예요. 「흥부전」「콩쥐팥쥐」를 보통 단계로 시작해 보세요." },
+  { max: 4.5, title: "실생활 3단계 · 보통부터",
+    text: "긴 문장도 덩어리로 나뉘어 보이는 자리예요. 「카페에서 주문하기」 같은 실생활 이야기를 보통 단계로 시작해 보세요." },
+  { max: 99, title: "실생활 3단계 · 도전도 좋아요",
+    text: "문장이 끝까지 길어져도 속이 보이는 자리예요. 실생활 이야기를 도전 단계로 읽어 보세요." }
+];
+
+function recapWhat(d, maxSteps) {
+  if (d <= 0) return "첫 문장에서 멈췄어요";
+  if (d >= maxSteps) return "마지막 문장까지 이해했어요";
+  return d + "번째 문장까지 이해했어요";
+}
+
+function showResult() {
+  el("screen-test").classList.add("hidden");
+  el("screen-result").classList.remove("hidden");
+  const sum = depths.reduce(function (a, b) { return a + (b || 0); }, 0);
+  const avg = sum / LADDERS.length;
+  const band = BANDS.filter(function (b) { return avg < b.max; })[0] || BANDS[BANDS.length - 1];
+  el("reco-title").innerHTML = "추천 시작점 · <span></span>";
+  el("reco-title").querySelector("span").textContent = band.title;
+  el("reco-text").textContent = band.text;
+
+  const box = el("recap-box");
   box.innerHTML = "";
-  S.areas.forEach(a=>{
-    const pct = a.asked ? Math.round(a.correct/a.asked*100) : 0;
+  LADDERS.forEach(function (lad, i) {
     const row = document.createElement("div");
-    row.className = "arearow";
-    row.innerHTML = '<div class="lab"><span>' + a.name + '</span><span>' +
-      a.finalLevel + "단계 " + LEVEL_NAMES[a.finalLevel] + " · 정답률 " + pct + '%</span></div>' +
-      '<div class="track"><div class="fill" style="width:' + Math.round(a.finalLevel/6*100) + '%"></div></div>';
+    row.className = "recaprow";
+    const left = document.createElement("span");
+    left.className = "spine";
+    left.textContent = lad.spine;
+    const right = document.createElement("span");
+    right.className = "what";
+    right.textContent = recapWhat(depths[i] || 0, lad.steps.length);
+    row.appendChild(left);
+    row.appendChild(right);
     box.appendChild(row);
   });
-  let wi = 0;
-  S.areas.forEach((a,i)=>{
-    const w = S.areas[wi];
-    const pa = a.asked ? a.correct/a.asked : 0, pw = w.asked ? w.correct/w.asked : 0;
-    if (a.finalLevel < w.finalLevel || (a.finalLevel === w.finalLevel && pa < pw)) wi = i;
-  });
-  const weak = S.areas[wi];
-  const allHigh = levels.every(l=>l >= 5);
-  document.getElementById("weak-box").textContent =
-    allHigh ? "약점이라고 할 곳이 없어요. 네 영역이 고르게 높아요."
-            : "약한 곳: " + WEAK_MSG[weak.key];
-  document.getElementById("reco-text").textContent = RECO[overall];
 }
 
-function startTest(){
-  resetAll();
-  document.getElementById("screen-start").classList.add("hidden");
-  document.getElementById("screen-result").classList.add("hidden");
-  document.getElementById("screen-quiz").classList.remove("hidden");
-  presentNext();
+function startTest() {
+  L = 0; S = 0; answered = 0; depths = [];
+  el("screen-start").classList.add("hidden");
+  el("screen-result").classList.add("hidden");
+  el("screen-test").classList.remove("hidden");
+  render();
 }
-document.getElementById("btn-start").onclick = startTest;
-document.getElementById("btn-retry").onclick = startTest;
+
+el("btn-start").onclick = startTest;
+el("btn-retry").onclick = startTest;
+el("btn-yes").onclick = onYes;
+el("btn-no").onclick = onNo;
+el("btn-mean").onclick = function () {
+  const g = el("gloss");
+  const nowHidden = g.classList.toggle("hidden");
+  el("btn-mean").textContent = nowHidden ? "뜻 확인하기" : "뜻 숨기기";
+};
 </script>
 </body>
 </html>
